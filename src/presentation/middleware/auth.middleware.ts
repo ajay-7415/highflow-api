@@ -1,0 +1,78 @@
+import { Request, Response, NextFunction } from 'express';
+import { container } from '../../config/container';
+import { JwtService, JwtPayload } from '../../infrastructure/services/jwt.service';
+import { ApiKeyService } from '../../application/services/api-key.service';
+import { AuthenticationError, AuthorizationError } from '../../shared/errors/app-error';
+import { UserRole } from '../../domain/entities/user.entity';
+
+declare global {
+  namespace Express {
+    interface Request {
+      user?: JwtPayload;
+      apiKey?: {
+        id: string;
+        name: string;
+        role: UserRole;
+        locationId?: string | null;
+      };
+    }
+  }
+}
+
+export const authenticateJwt = (req: Request, _res: Response, next: NextFunction): void => {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return next(new AuthenticationError('Bearer authorization token is required'));
+  }
+
+  const token = authHeader.split(' ')[1];
+  try {
+    const jwtService = container.resolve(JwtService);
+    const decoded = jwtService.verifyAccessToken(token);
+    req.user = decoded;
+    next();
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const authenticateApiKey = async (
+  req: Request,
+  _res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  const rawKey = (req.headers['x-api-key'] || req.headers['authorization']?.replace('Bearer ', '')) as string;
+
+  if (!rawKey) {
+    return next(new AuthenticationError('API Key is required in X-API-Key header'));
+  }
+
+  try {
+    const apiKeyService = container.resolve(ApiKeyService);
+    const apiKey = await apiKeyService.validateApiKey(rawKey);
+
+    if (!apiKey) {
+      return next(new AuthenticationError('Invalid, expired or revoked API Key'));
+    }
+
+    req.apiKey = {
+      id: apiKey.id,
+      name: apiKey.name,
+      role: apiKey.role,
+      locationId: apiKey.locationId,
+    };
+    next();
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const requireRole = (allowedRoles: UserRole[]) => {
+  return (req: Request, _res: Response, next: NextFunction): void => {
+    const role = req.user?.role || req.apiKey?.role;
+    if (!role || !allowedRoles.includes(role)) {
+      return next(new AuthorizationError('You do not have permission to perform this action'));
+    }
+    next();
+  };
+};

@@ -1,9 +1,12 @@
 import { Router } from 'express';
 import { healthRoutes } from './health.routes';
+import { authRoutes } from './auth.routes';
+import { apiKeyRoutes } from './api-key.routes';
 
 const router = Router();
 
-// Health routes (also available at root level)
 router.use('/', healthRoutes);
+router.use('/auth', authRoutes);
+router.use('/api-keys', apiKeyRoutes);
 
 export { router as apiRouter };
