@@ -2,19 +2,25 @@ import 'reflect-metadata';
 import express, { Application, Request, Response } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
+import swaggerUi from 'swagger-ui-express';
 import { envConfig } from './config/env.config';
 import { requestIdMiddleware } from './presentation/middleware/request-id.middleware';
 import { standardRateLimiter } from './presentation/middleware/rate-limiter.middleware';
 import { errorHandler } from './presentation/middleware/error-handler.middleware';
 import { apiRouter } from './presentation/routes';
 import { healthRoutes } from './presentation/routes/health.routes';
+import { swaggerSpec } from './presentation/docs/swagger.config';
 import { ApiResponse } from './shared/utils/api-response';
 
 export const createApp = (): Application => {
   const app = express();
 
   // Basic security headers
-  app.use(helmet());
+  app.use(
+    helmet({
+      contentSecurityPolicy: false, // Allow Swagger UI inline styles & assets
+    }),
+  );
 
   // CORS configuration
   app.use(
@@ -37,6 +43,13 @@ export const createApp = (): Application => {
 
   // Global rate limiter
   app.use(standardRateLimiter);
+
+  // Swagger Documentation
+  app.get(`${envConfig.API_PREFIX}/docs/swagger.json`, (_req: Request, res: Response) => {
+    res.setHeader('Content-Type', 'application/json');
+    res.send(swaggerSpec);
+  });
+  app.use(`${envConfig.API_PREFIX}/docs`, swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
   // Root health check endpoint
   app.use('/', healthRoutes);

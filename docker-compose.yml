@@ -1,0 +1,84 @@
+version: '3.8'
+
+services:
+  # HighFlow API Application
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: highflow-api
+    restart: unless-stopped
+    ports:
+      - '4000:4000'
+    environment:
+      - PORT=4000
+      - NODE_ENV=production
+      - APP_NAME=highflow-api
+      - API_PREFIX=/api/v1
+      - CORS_ORIGINS=http://localhost:3000,http://localhost:5678
+      - JWT_SECRET=super_secret_jwt_key_change_in_production_32chars_min!
+      - JWT_REFRESH_SECRET=super_secret_refresh_jwt_key_change_in_production!
+      - N8N_BASE_URL=http://n8n:5678
+      - N8N_WEBHOOK_URL=http://n8n:5678/webhook
+    depends_on:
+      - postgres
+      - redis
+      - n8n
+    networks:
+      - highflow-net
+
+  # n8n Workflow Automation Engine
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    container_name: highflow-n8n
+    restart: unless-stopped
+    ports:
+      - '5678:5678'
+    environment:
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - WEBHOOK_URL=http://localhost:5678/
+      - GENERIC_TIMEZONE=UTC
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./workflows:/workflows
+    networks:
+      - highflow-net
+
+  # PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: highflow-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: highflow_user
+      POSTGRES_PASSWORD: highflow_secure_password
+      POSTGRES_DB: highflow_db
+    ports:
+      - '5432:5432'
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    networks:
+      - highflow-net
+
+  # Redis In-Memory Store & Cache
+  redis:
+    image: redis:7-alpine
+    container_name: highflow-redis
+    restart: unless-stopped
+    ports:
+      - '6379:6379'
+    volumes:
+      - redis_data:/data
+    networks:
+      - highflow-net
+
+networks:
+  highflow-net:
+    driver: bridge
+
+volumes:
+  pg_data:
+  redis_data:
+  n8n_data:
