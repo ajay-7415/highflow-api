@@ -1,0 +1,148 @@
+{
+  "name": "HighFlow - Stripe Checkout to GHL Won Opportunity Sync",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "stripe-checkout-sync",
+        "options": {}
+      },
+      "name": "Stripe Webhook Node",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300],
+      "webhookId": "highflow-stripe-sync"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.body.type }}",
+              "value2": "checkout.session.completed"
+            }
+          ]
+        }
+      },
+      "name": "Filter Successful Checkout",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "requestMethod": "POST",
+        "url": "http://localhost:4000/api/v1/ghl/contacts/sync",
+        "options": {},
+        "bodyParametersUi": {
+          "parameter": [
+            {
+              "name": "locationId",
+              "value": "={{ $json.body.data.object.metadata.locationId }}"
+            },
+            {
+              "name": "email",
+              "value": "={{ $json.body.data.object.customer_details.email }}"
+            },
+            {
+              "name": "firstName",
+              "value": "={{ $json.body.data.object.customer_details.name.split(' ')[0] }}"
+            },
+            {
+              "name": "lastName",
+              "value": "={{ $json.body.data.object.customer_details.name.split(' ').slice(1).join(' ') }}"
+            },
+            {
+              "name": "tags",
+              "value": "={{ ['stripe-paid-customer', 'high-value-buyer'] }}"
+            }
+          ]
+        }
+      },
+      "name": "HighFlow Upsert Customer",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [720, 200]
+    },
+    {
+      "parameters": {
+        "requestMethod": "POST",
+        "url": "http://localhost:4000/api/v1/ghl/opportunities",
+        "options": {},
+        "bodyParametersUi": {
+          "parameter": [
+            {
+              "name": "locationId",
+              "value": "={{ $json.body.data.object.metadata.locationId }}"
+            },
+            {
+              "name": "pipelineId",
+              "value": "pipe_main_sales"
+            },
+            {
+              "name": "pipelineStageId",
+              "value": "stage_closed_won"
+            },
+            {
+              "name": "title",
+              "value": "={{ 'Stripe Payment: ' + $json.body.data.object.customer_details.email }}"
+            },
+            {
+              "name": "status",
+              "value": "won"
+            },
+            {
+              "name": "monetaryValue",
+              "value": "={{ $json.body.data.object.amount_total / 100 }}"
+            },
+            {
+              "name": "contactId",
+              "value": "={{ $('HighFlow Upsert Customer').item.json.data.id }}"
+            }
+          ]
+        }
+      },
+      "name": "HighFlow Create Won Opportunity",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [950, 200]
+    }
+  ],
+  "connections": {
+    "Stripe Webhook Node": {
+      "main": [
+        [
+          {
+            "node": "Filter Successful Checkout",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Successful Checkout": {
+      "main": [
+        [
+          {
+            "node": "HighFlow Upsert Customer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HighFlow Upsert Customer": {
+      "main": [
+        [
+          {
+            "node": "HighFlow Create Won Opportunity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {}
+}

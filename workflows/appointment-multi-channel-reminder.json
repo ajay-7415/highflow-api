@@ -1,0 +1,80 @@
+{
+  "name": "HighFlow - Appointment Multi-Channel Reminder",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "appointment-reminder",
+        "options": {}
+      },
+      "name": "Webhook Inbound Appointment",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300],
+      "webhookId": "highflow-appointment-reminder"
+    },
+    {
+      "parameters": {
+        "amount": 24,
+        "unit": "hours"
+      },
+      "name": "Wait 24 Hours Before",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "requestMethod": "POST",
+        "url": "http://localhost:4000/api/v1/ghl/messages/sms",
+        "options": {},
+        "bodyParametersUi": {
+          "parameter": [
+            {
+              "name": "locationId",
+              "value": "={{ $('Webhook Inbound Appointment').item.json.body.locationId }}"
+            },
+            {
+              "name": "contactId",
+              "value": "={{ $('Webhook Inbound Appointment').item.json.body.contact_id || $('Webhook Inbound Appointment').item.json.body.id }}"
+            },
+            {
+              "name": "message",
+              "value": "={{ 'Friendly Reminder: Your appointment is scheduled for ' + $('Webhook Inbound Appointment').item.json.body.startTime + '. Reply YES to confirm or RESCHEDULE to change time.' }}"
+            }
+          ]
+        }
+      },
+      "name": "Send 24h SMS Reminder",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [700, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Inbound Appointment": {
+      "main": [
+        [
+          {
+            "node": "Wait 24 Hours Before",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 24 Hours Before": {
+      "main": [
+        [
+          {
+            "node": "Send 24h SMS Reminder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {}
+}

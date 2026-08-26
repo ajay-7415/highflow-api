@@ -1,0 +1,95 @@
+{
+  "name": "HighFlow - GHL Lead Enrichment & AI Qualification",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-enrichment",
+        "options": {}
+      },
+      "name": "Webhook Inbound Lead",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300],
+      "webhookId": "highflow-lead-enrichment"
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o-mini",
+        "prompt": "=Analyze this lead and calculate lead score (1-100), key interests, and recommended sales pitch: Name: {{ $json.body.first_name }} {{ $json.body.last_name }}, Email: {{ $json.body.email }}, Phone: {{ $json.body.phone }}"
+      },
+      "name": "OpenAI AI Enrichment",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 1,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "channel": "#leads-feed",
+        "text": "=🚀 *New HighFlow Qualified Lead*\n*Name*: {{ $('Webhook Inbound Lead').item.json.body.first_name }} {{ $('Webhook Inbound Lead').item.json.body.last_name }}\n*Email*: {{ $('Webhook Inbound Lead').item.json.body.email }}\n*AI Analysis*: {{ $json.text }}"
+      },
+      "name": "Slack Notification",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 1,
+      "position": [700, 200]
+    },
+    {
+      "parameters": {
+        "requestMethod": "POST",
+        "url": "http://localhost:4000/api/v1/n8n/callbacks/lead-enrichment",
+        "options": {},
+        "bodyParametersUi": {
+          "parameter": [
+            {
+              "name": "locationId",
+              "value": "={{ $('Webhook Inbound Lead').item.json.body.locationId }}"
+            },
+            {
+              "name": "status",
+              "value": "SUCCESS"
+            },
+            {
+              "name": "data",
+              "value": "={{ { contactId: $('Webhook Inbound Lead').item.json.body.id, tags: ['ai-qualified', 'high-intent'] } }}"
+            }
+          ]
+        }
+      },
+      "name": "HighFlow API Callback",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [700, 400]
+    }
+  ],
+  "connections": {
+    "Webhook Inbound Lead": {
+      "main": [
+        [
+          {
+            "node": "OpenAI AI Enrichment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI AI Enrichment": {
+      "main": [
+        [
+          {
+            "node": "Slack Notification",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HighFlow API Callback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {}
+}

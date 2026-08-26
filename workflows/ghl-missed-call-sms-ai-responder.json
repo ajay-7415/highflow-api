@@ -1,0 +1,80 @@
+{
+  "name": "HighFlow - Missed Call AI SMS Responder",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "missed-call-responder",
+        "options": {}
+      },
+      "name": "Webhook Inbound Message",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300],
+      "webhookId": "highflow-missed-call"
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o-mini",
+        "prompt": "=You are a friendly customer service AI for an agency/clinic. The customer sent this message or missed a call: '{{ $json.body.message || 'Missed call' }}'. Generate a helpful, concise (under 160 chars) SMS response offering immediate assistance and booking link."
+      },
+      "name": "Generate AI SMS Response",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 1,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "requestMethod": "POST",
+        "url": "http://localhost:4000/api/v1/ghl/messages/sms",
+        "options": {},
+        "bodyParametersUi": {
+          "parameter": [
+            {
+              "name": "locationId",
+              "value": "={{ $('Webhook Inbound Message').item.json.body.locationId }}"
+            },
+            {
+              "name": "contactId",
+              "value": "={{ $('Webhook Inbound Message').item.json.body.contact_id || $('Webhook Inbound Message').item.json.body.id }}"
+            },
+            {
+              "name": "message",
+              "value": "={{ $json.text }}"
+            }
+          ]
+        }
+      },
+      "name": "HighFlow Send GHL SMS",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [700, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Inbound Message": {
+      "main": [
+        [
+          {
+            "node": "Generate AI SMS Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate AI SMS Response": {
+      "main": [
+        [
+          {
+            "node": "HighFlow Send GHL SMS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {}
+}
