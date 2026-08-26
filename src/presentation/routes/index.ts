@@ -5,6 +5,7 @@ import { apiKeyRoutes } from './api-key.routes';
 import { ghlRoutes } from './ghl-location.routes';
 import { dlqRoutes } from './dlq.routes';
 import { webhookRoutes } from './ghl-webhook.routes';
+import { n8nRoutes } from './n8n.routes';
 
 const router = Router();
 
@@ -14,5 +15,6 @@ router.use('/api-keys', apiKeyRoutes);
 router.use('/ghl', ghlRoutes);
 router.use('/dlq', dlqRoutes);
 router.use('/webhooks', webhookRoutes);
+router.use('/n8n', n8nRoutes);
 
 export { router as apiRouter };
