@@ -1,0 +1,58 @@
+import dotenv from 'dotenv';
+import path from 'path';
+
+dotenv.config({ path: path.resolve(process.cwd(), '.env') });
+
+export interface EnvConfig {
+  PORT: number;
+  NODE_ENV: string;
+  APP_NAME: string;
+  API_PREFIX: string;
+  CORS_ORIGINS: string[];
+  JWT_SECRET: string;
+  JWT_EXPIRES_IN: string;
+  JWT_REFRESH_SECRET: string;
+  JWT_REFRESH_EXPIRES_IN: string;
+  API_KEY_SECRET: string;
+  GHL_CLIENT_ID: string;
+  GHL_CLIENT_SECRET: string;
+  GHL_REDIRECT_URI: string;
+  GHL_WEBHOOK_SECRET: string;
+  GHL_API_BASE_URL: string;
+  N8N_BASE_URL: string;
+  N8N_WEBHOOK_URL: string;
+  N8N_API_KEY: string;
+  N8N_WEBHOOK_SECRET: string;
+  QUEUE_MAX_RETRIES: number;
+  QUEUE_BACKOFF_FACTOR_MS: number;
+  RATE_LIMIT_WINDOW_MS: number;
+  RATE_LIMIT_MAX_REQUESTS: number;
+  LOG_LEVEL: string;
+}
+
+export const envConfig: EnvConfig = {
+  PORT: parseInt(process.env.PORT || '4000', 10),
+  NODE_ENV: process.env.NODE_ENV || 'development',
+  APP_NAME: process.env.APP_NAME || 'highflow-api',
+  API_PREFIX: process.env.API_PREFIX || '/api/v1',
+  CORS_ORIGINS: (process.env.CORS_ORIGINS || 'http://localhost:3000,http://localhost:5678').split(','),
+  JWT_SECRET: process.env.JWT_SECRET || 'dev_secret_key_change_in_production_min_32_characters!',
+  JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '1d',
+  JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET || 'dev_refresh_secret_key_min_32_chars!',
+  JWT_REFRESH_EXPIRES_IN: process.env.JWT_REFRESH_EXPIRES_IN || '7d',
+  API_KEY_SECRET: process.env.API_KEY_SECRET || 'dev_api_key_secret_min_32_chars_long!',
+  GHL_CLIENT_ID: process.env.GHL_CLIENT_ID || 'test_ghl_client_id',
+  GHL_CLIENT_SECRET: process.env.GHL_CLIENT_SECRET || 'test_ghl_client_secret',
+  GHL_REDIRECT_URI: process.env.GHL_REDIRECT_URI || 'http://localhost:4000/api/v1/ghl/oauth/callback',
+  GHL_WEBHOOK_SECRET: process.env.GHL_WEBHOOK_SECRET || 'test_ghl_webhook_hmac_secret',
+  GHL_API_BASE_URL: process.env.GHL_API_BASE_URL || 'https://services.leadconnectorhq.com',
+  N8N_BASE_URL: process.env.N8N_BASE_URL || 'http://localhost:5678',
+  N8N_WEBHOOK_URL: process.env.N8N_WEBHOOK_URL || 'http://localhost:5678/webhook',
+  N8N_API_KEY: process.env.N8N_API_KEY || 'test_n8n_api_key',
+  N8N_WEBHOOK_SECRET: process.env.N8N_WEBHOOK_SECRET || 'test_n8n_webhook_secret',
+  QUEUE_MAX_RETRIES: parseInt(process.env.QUEUE_MAX_RETRIES || '5', 10),
+  QUEUE_BACKOFF_FACTOR_MS: parseInt(process.env.QUEUE_BACKOFF_FACTOR_MS || '1000', 10),
+  RATE_LIMIT_WINDOW_MS: parseInt(process.env.RATE_LIMIT_WINDOW_MS || '900000', 10),
+  RATE_LIMIT_MAX_REQUESTS: parseInt(process.env.RATE_LIMIT_MAX_REQUESTS || '100', 10),
+  LOG_LEVEL: process.env.LOG_LEVEL || 'info',
+};
