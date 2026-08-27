@@ -687,3 +687,219 @@ body {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+/* ==========================================================================
+   📱 Mobile & Tablet Responsive Optimizations (Clean, Touch-First UI)
+   ========================================================================== */
+
+@media (max-width: 1024px) {
+  .app-container {
+    padding: 16px 16px 48px;
+  }
+
+  .simulator-layout {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .metrics-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+}
+
+@media (max-width: 768px) {
+  .app-container {
+    padding: 12px 12px 40px;
+  }
+
+  /* Responsive Navbar */
+  .navbar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+
+  .brand {
+    width: 100%;
+    gap: 10px;
+  }
+
+  .logo-badge {
+    width: 36px;
+    height: 36px;
+    font-size: 18px;
+    border-radius: 10px;
+  }
+
+  .brand-text h1 {
+    font-size: 17px;
+  }
+
+  .badge-tag {
+    font-size: 10px;
+  }
+
+  .header-actions {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .system-status {
+    padding: 4px 10px;
+    font-size: 11px;
+  }
+
+  /* Responsive Tabs (Horizontal Scroll with Touch Swiping) */
+  .tabs-nav {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 6px;
+    padding-bottom: 8px;
+    margin-bottom: 16px;
+  }
+  .tabs-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tab-btn {
+    white-space: nowrap;
+    padding: 8px 12px;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+
+  /* Panels */
+  .panel {
+    padding: 18px 14px;
+    border-radius: var(--radius-md);
+  }
+
+  .panel-header h2 {
+    font-size: 16px;
+  }
+  .panel-desc {
+    font-size: 12px;
+  }
+
+  .panel-header-flex {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .panel-header-flex .header-actions {
+    border-top: none;
+    padding-top: 0;
+    justify-content: flex-start;
+  }
+
+  /* Forms on Mobile */
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .input-text,
+  .input-textarea {
+    font-size: 13px;
+  }
+
+  /* Action Buttons */
+  .action-bar {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .action-bar .btn {
+    width: 100%;
+  }
+
+  .btn-lg {
+    padding: 12px 18px;
+    font-size: 13px;
+  }
+
+  /* Pipeline Tracker */
+  .pipeline-step {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+  .step-badge {
+    width: 24px;
+    height: 24px;
+    font-size: 11px;
+  }
+  .step-content h4 {
+    font-size: 12px;
+  }
+  .step-content p {
+    font-size: 10px;
+  }
+  .step-status {
+    font-size: 10px;
+    padding: 3px 6px;
+  }
+
+  /* DLQ Stats Bar */
+  .dlq-stats-bar {
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px;
+  }
+
+  /* Toast Notification */
+  .toast-container {
+    left: 12px;
+    right: 12px;
+    bottom: 16px;
+  }
+  .toast {
+    width: 100%;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .metrics-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .metric-card {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .metric-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 18px;
+    border-radius: 10px;
+  }
+
+  .metric-value {
+    font-size: 18px;
+  }
+
+  .preset-pill {
+    padding: 5px 10px;
+    font-size: 11px;
+  }
+
+  .blueprints-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .blueprint-card {
+    padding: 16px;
+  }
+}
