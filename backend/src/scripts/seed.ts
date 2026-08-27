@@ -186,11 +186,11 @@ export async function seedDatabase(): Promise<{
 if (require.main === module) {
   seedDatabase()
     .then((stats) => {
-      console.log('✅ Seed Complete:', stats);
+      AppLogger.info('✅ Seed Complete', stats);
       process.exit(0);
     })
     .catch((err) => {
-      console.error('❌ Seed Failed:', err);
+      AppLogger.error('❌ Seed Failed', { error: err });
       process.exit(1);
     });
 }

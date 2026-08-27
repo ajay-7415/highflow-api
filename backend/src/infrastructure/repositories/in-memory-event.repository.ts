@@ -38,6 +38,34 @@ export class InMemoryEventRepository implements IEventRepository {
     return matched;
   }
 
+  async listAll(options: {
+    status?: EventStatus;
+    locationId?: string;
+    eventType?: string;
+    limit?: number;
+    offset?: number;
+  } = {}): Promise<{ events: IntegrationEvent[]; total: number }> {
+    const { status, locationId, eventType, limit = 50, offset = 0 } = options;
+    let list = Array.from(this.events.values());
+
+    if (status) {
+      list = list.filter((e) => e.status === status);
+    }
+    if (locationId) {
+      list = list.filter((e) => e.locationId === locationId);
+    }
+    if (eventType) {
+      list = list.filter((e) => e.eventType === eventType);
+    }
+
+    const total = list.length;
+    // Sort descending by creation
+    list.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    const paginated = list.slice(offset, offset + limit);
+
+    return { events: paginated, total };
+  }
+
   async save(event: IntegrationEvent): Promise<IntegrationEvent> {
     this.events.set(event.id, event);
     return event;
