@@ -6,6 +6,12 @@ interface NavbarProps {
 }
 
 export const Navbar: React.FC<NavbarProps> = React.memo(({ systemLive, isChecking }) => {
+  const apiBase = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
+  const swaggerUrl = `${apiBase || ''}/api/v1/docs`;
+  const hostLabel = apiBase
+    ? apiBase.replace(/^https?:\/\//, '')
+    : 'Port 4000';
+
   return (
     <header className="navbar">
       <div className="brand">
@@ -25,11 +31,11 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({ systemLive, isCheckin
             {isChecking
               ? 'Checking...'
               : systemLive
-                ? 'System Live (Port 4000)'
+                ? `System Live (${hostLabel})`
                 : 'Connecting...'}
           </span>
         </div>
-        <a href="/api/v1/docs" target="_blank" rel="noreferrer" className="btn btn-secondary">
+        <a href={swaggerUrl} target="_blank" rel="noreferrer" className="btn btn-secondary">
           Swagger Docs
         </a>
       </div>
