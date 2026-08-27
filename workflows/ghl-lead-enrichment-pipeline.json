@@ -45,7 +45,7 @@
     {
       "parameters": {
         "requestMethod": "POST",
-        "url": "http://localhost:4000/api/v1/n8n/callbacks/lead-enrichment",
+        "url": "https://highflow-api.onrender.com/api/v1/n8n/callbacks/lead-enrichment",
         "options": {},
         "bodyParametersUi": {
           "parameter": [
