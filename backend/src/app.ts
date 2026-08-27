@@ -26,7 +26,13 @@ export const createApp = (): Application => {
   app.use(
     cors({
       origin: (origin, callback) => {
-        if (!origin || envConfig.CORS_ORIGINS.includes(origin) || envConfig.NODE_ENV !== 'production') {
+        const sanitized = origin ? origin.replace(/\/$/, '') : '';
+        if (
+          !origin ||
+          envConfig.CORS_ORIGINS.includes(origin) ||
+          envConfig.CORS_ORIGINS.includes(sanitized) ||
+          envConfig.NODE_ENV !== 'production'
+        ) {
           callback(null, true);
         } else {
           callback(new Error('Blocked by CORS'));

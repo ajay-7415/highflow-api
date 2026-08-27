@@ -15,7 +15,7 @@ services:
       - NODE_ENV=production
       - APP_NAME=highflow-api
       - API_PREFIX=/api/v1
-      - CORS_ORIGINS=http://localhost:3000,http://localhost:5173,http://localhost:5678
+      - CORS_ORIGINS=http://localhost:3000,http://localhost:5173,http://localhost:5678,https://frontend-phi-umber-71.vercel.app
       - JWT_SECRET=super_secret_jwt_key_change_in_production_32chars_min!
       - JWT_REFRESH_SECRET=super_secret_refresh_jwt_key_change_in_production!
       - N8N_BASE_URL=http://n8n:5678

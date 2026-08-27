@@ -35,7 +35,12 @@ export const envConfig: EnvConfig = {
   NODE_ENV: process.env.NODE_ENV || 'development',
   APP_NAME: process.env.APP_NAME || 'highflow-api',
   API_PREFIX: process.env.API_PREFIX || '/api/v1',
-  CORS_ORIGINS: (process.env.CORS_ORIGINS || 'http://localhost:3000,http://localhost:5173,http://localhost:5678').split(','),
+  CORS_ORIGINS: (
+    process.env.CORS_ORIGINS ||
+    'http://localhost:3000,http://localhost:5173,http://localhost:5678,https://frontend-phi-umber-71.vercel.app'
+  )
+    .split(',')
+    .map((o) => o.trim().replace(/\/$/, '')),
   JWT_SECRET: process.env.JWT_SECRET || 'dev_secret_key_change_in_production_min_32_characters!',
   JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '1d',
   JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET || 'dev_refresh_secret_key_min_32_chars!',
