@@ -6,7 +6,12 @@ interface NavbarProps {
 }
 
 export const Navbar: React.FC<NavbarProps> = React.memo(({ systemLive, isChecking }) => {
-  const apiBase = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
+  const apiBase = (
+    import.meta.env.VITE_API_BASE_URL ||
+    (typeof window !== 'undefined' && window.location.hostname !== 'localhost'
+      ? 'https://highflow-api.onrender.com'
+      : '')
+  ).replace(/\/$/, '');
   const swaggerUrl = `${apiBase || ''}/api/v1/docs`;
   const hostLabel = apiBase
     ? apiBase.replace(/^https?:\/\//, '')
