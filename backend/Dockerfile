@@ -9,7 +9,7 @@ WORKDIR /app
 
 # Install dependencies first for better layer caching
 COPY package*.json tsconfig.json ./
-RUN npm ci
+RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
 
 # Copy source and build TypeScript
 COPY src/ ./src/
@@ -29,7 +29,7 @@ RUN addgroup -g 1001 -S nodejs && \
 
 # Copy production artifacts and dependencies
 COPY package*.json ./
-RUN npm ci --only=production && npm cache clean --force
+RUN if [ -f package-lock.json ]; then npm ci --only=production; else npm install --only=production; fi && npm cache clean --force
 
 COPY --from=builder /app/dist ./dist
 

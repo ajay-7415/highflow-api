@@ -8,7 +8,7 @@ FROM node:22-alpine AS builder
 WORKDIR /app
 
 COPY package*.json tsconfig*.json vite.config.ts ./
-RUN npm ci
+RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
 
 COPY src/ ./src/
 COPY public/ ./public/
