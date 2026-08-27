@@ -85,7 +85,15 @@ cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env
 ```
 
-### 3. Run Development Servers
+### 3. Seed Demo Data (Instant Live Dashboard)
+
+Populate the system with realistic sample GHL sub-accounts, active n8n routes, and DLQ incidents:
+
+```bash
+npm run seed
+```
+
+### 4. Run Development Servers
 
 Run both Backend API (`:4000`) and Frontend Dashboard (`:3000`) concurrently:
 
@@ -105,9 +113,10 @@ npm run dev:frontend
 
 - **Interactive Control Center**: [http://localhost:3000](http://localhost:3000)
 - **Interactive Swagger Documentation**: [http://localhost:4000/api/v1/docs](http://localhost:4000/api/v1/docs)
-- **API Health Check**: [http://localhost:4000/health](http://localhost:4000/health)
+- **Postman API Collection**: [`docs/highflow_postman_collection.json`](docs/highflow_postman_collection.json)
+- **Commercial Monetization Guide**: [`docs/MONETIZATION_GUIDE.md`](docs/MONETIZATION_GUIDE.md)
 
-### 4. Build for Production
+### 5. Build for Production
 
 ```bash
 # Build both backend & frontend
@@ -118,7 +127,7 @@ npm run build:backend
 npm run build:frontend
 ```
 
-### 5. Run with Docker Compose
+### 6. Run with Docker Compose
 
 ```bash
 docker-compose up -d

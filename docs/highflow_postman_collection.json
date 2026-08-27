@@ -1,0 +1,218 @@
+{
+  "info": {
+    "_postman_id": "8f673b22-54a8-4c12-9c32-highflow-api",
+    "name": "HighFlow API - Enterprise GHL & n8n Collection",
+    "description": "Comprehensive Postman collection for HighFlow API - GoHighLevel CRM Middleware & n8n Automation Engine.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000",
+      "type": "string"
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "apiKey",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "locationId",
+      "value": "loc_apex_marketing",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "00. System & Health",
+      "item": [
+        {
+          "name": "Service Liveness Probe",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            }
+          }
+        },
+        {
+          "name": "Service Readiness Probe (Deep Diagnostics)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ready",
+              "host": ["{{baseUrl}}"],
+              "path": ["ready"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "01. Authentication & API Keys",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"operator@agency.com\",\n  \"password\": \"SecurePass123!\",\n  \"name\": \"Agency Operator\",\n  \"role\": \"OPERATOR\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Login & Capture JWT",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@highflow.io\",\n  \"password\": \"Admin@HighFlow2026!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Create Scoped API Key",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"n8n Inbound Webhook Key\",\n  \"role\": \"OPERATOR\",\n  \"locationId\": \"{{locationId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/api-keys",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "api-keys"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. GHL CRM & Sub-Accounts",
+      "item": [
+        {
+          "name": "List Connected Sub-Accounts",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ghl/locations",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "ghl", "locations"]
+            }
+          }
+        },
+        {
+          "name": "Sync Contact with GHL",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"locationId\": \"{{locationId}}\",\n  \"contact\": {\n    \"email\": \"elon.musk@x.com\",\n    \"firstName\": \"Elon\",\n    \"lastName\": \"Musk\",\n    \"phone\": \"+15559092837\",\n    \"tags\": [\"VIP\", \"ENTERPRISE\"]\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ghl/contacts/sync",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "ghl", "contacts", "sync"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Webhook Receiver & Queue",
+      "item": [
+        {
+          "name": "Ingest Inbound GHL Webhook",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-GHL-Signature", "value": "demo_signature" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"evt_sample_lead_01\",\n  \"type\": \"ContactCreated\",\n  \"locationId\": \"{{locationId}}\",\n  \"contact_id\": \"cnt_john_doe_99\",\n  \"email\": \"john.doe@enterprise.com\",\n  \"first_name\": \"John\",\n  \"last_name\": \"Doe\",\n  \"phone\": \"+15551234567\",\n  \"tags\": [\"VIP\", \"AI_LEAD_SCORE\"]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/webhooks/ghl",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "webhooks", "ghl"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. n8n Routing & DLQ Recovery",
+      "item": [
+        {
+          "name": "List Active Workflow Routes",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/n8n/routes",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "n8n", "routes"]
+            }
+          }
+        },
+        {
+          "name": "Get Dead-Letter Queue (DLQ) Stats",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/dlq/stats",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "dlq", "stats"]
+            }
+          }
+        },
+        {
+          "name": "List DLQ Incidents",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/dlq",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "dlq"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

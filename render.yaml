@@ -1,0 +1,41 @@
+services:
+  # HighFlow Backend REST API
+  - type: web
+    name: highflow-api
+    runtime: node
+    plan: starter
+    buildCommand: npm --prefix backend install && npm --prefix backend run build
+    startCommand: npm --prefix backend run start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 4000
+      - key: API_PREFIX
+        value: /api/v1
+      - key: CORS_ORIGINS
+        value: http://localhost:3000,http://localhost:5173,https://frontend-phi-umber-71.vercel.app
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: API_KEY_SECRET
+        generateValue: true
+      - key: GHL_API_BASE_URL
+        value: https://services.leadconnectorhq.com
+      - key: N8N_BASE_URL
+        value: http://localhost:5678
+
+  # HighFlow Control Center Dashboard
+  - type: web
+    name: highflow-frontend
+    runtime: static
+    buildCommand: npm --prefix frontend install && npm --prefix frontend run build
+    staticPublishPath: ./frontend/dist
+    envVars:
+      - key: VITE_API_BASE_URL
+        fromService:
+          type: web
+          name: highflow-api
+          property: host
