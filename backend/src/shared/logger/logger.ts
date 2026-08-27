@@ -43,6 +43,13 @@ export class AppLogger {
       ? { name: error.name, message: error.message, stack: error.stack }
       : { error };
     logger.error({ ...context, err: errObj }, message);
+
+    // Forward to ErrorTracker sink asynchronously
+    if (error) {
+      import('../error-tracking').then(({ ErrorTracker }) => {
+        ErrorTracker.captureException(error, context).catch(() => {});
+      }).catch(() => {});
+    }
   }
 
   static debug(message: string, context?: LogContext): void {

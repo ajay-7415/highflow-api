@@ -159,19 +159,22 @@ Starts HighFlow API (`:4000`), n8n (`:5678`), PostgreSQL (`:5432`), and Redis (`
 
 ---
 
-## 🧪 Testing
+## 🧪 Testing & Quality Assurance
 
-All tests are 100% self-contained and run without external account credentials:
+All tests are 100% self-contained and run without external dependencies or live credentials:
 
 ```bash
-# Run test suite
+# Run all unit and integration test suites
 npm test
 
-# Run tests with coverage
+# Run tests with code coverage (enforces >= 70% threshold)
 npm run test:coverage
 
-# Run linter
+# Run static analysis and linting (ESLint & Oxlint)
 npm run lint
+
+# Run dependency vulnerability audit
+npm audit --audit-level=high
 ```
 
 ---

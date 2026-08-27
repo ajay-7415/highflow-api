@@ -30,7 +30,10 @@ jobs:
           cache: 'npm'
 
       - name: 📦 Install Root & Workspace Dependencies
-        run: npm install
+        run: npm ci
+
+      - name: 🔒 Security Audit Dependencies
+        run: npm audit --audit-level=high
 
       - name: 🔍 Run Linter (ESLint & Code Standards)
         run: npm run lint
@@ -41,8 +44,8 @@ jobs:
       - name: ⚛️ Build Frontend (React 19 + Vite Production Bundle)
         run: npm --prefix frontend run build
 
-      - name: 🚀 Run Backend Unit & Integration Tests (Jest)
-        run: npm test
+      - name: 🚀 Run Tests & Enforce Coverage Thresholds
+        run: npm --prefix backend run test:coverage
         env:
           NODE_ENV: test
           JWT_SECRET: ci_test_secret_key_32_characters_minimum!

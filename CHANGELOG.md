@@ -2,6 +2,16 @@
 
 All notable changes to **HighFlow API** are documented in this file.
 
+## [1.0.1] - 2026-08-28
+
+### Added
+- **Automated Queue Worker**: Continuous background task consumer with exponential backoff and zero-data-loss graceful shutdown.
+- **Circuit Breaker**: Resilient outbound dispatch protection (`CLOSED`/`OPEN`/`HALF_OPEN`) with timeout and cooldown mechanisms.
+- **Structured Error Tracking**: Built-in `ErrorTracker` supporting external Sentry/webhook DSN sinks.
+- **Deep Readiness Probes**: Comprehensive `/ready` health diagnostics inspecting memory RSS/heap, queue depth, and worker state.
+- **Automated Security & Dependabot**: Dependabot weekly updates across root, backend, frontend, and GitHub Actions; `npm audit` CI gate.
+- **CI Test Coverage Enforcement**: Strict 70%+ global code coverage thresholds verified on every push and PR.
+
 ## [1.0.0] - 2026-08-27
 
 ### Added
