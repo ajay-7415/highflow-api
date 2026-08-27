@@ -1,0 +1,40 @@
+import React from 'react';
+
+interface NavbarProps {
+  systemLive: boolean;
+  isChecking?: boolean;
+}
+
+export const Navbar: React.FC<NavbarProps> = React.memo(({ systemLive, isChecking }) => {
+  return (
+    <header className="navbar">
+      <div className="brand">
+        <div className="logo-badge">⚡</div>
+        <div className="brand-text">
+          <h1>
+            HighFlow<span>API</span>
+            <span className="react-badge">React 19</span>
+          </h1>
+          <span className="badge-tag">Enterprise GHL + n8n Automation Engine</span>
+        </div>
+      </div>
+      <div className="header-actions">
+        <div className="system-status">
+          <span className={`status-dot ${systemLive ? 'live' : 'offline'}`}></span>
+          <span className="status-text">
+            {isChecking
+              ? 'Checking...'
+              : systemLive
+                ? 'System Live (Port 4000)'
+                : 'Connecting...'}
+          </span>
+        </div>
+        <a href="/api/v1/docs" target="_blank" rel="noreferrer" className="btn btn-secondary">
+          Swagger Docs
+        </a>
+      </div>
+    </header>
+  );
+});
+
+Navbar.displayName = 'Navbar';

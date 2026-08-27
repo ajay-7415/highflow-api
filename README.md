@@ -42,46 +42,82 @@ HighFlow API is a production-grade, enterprise-ready Backend Integration & Workf
 
 ---
 
+---
+
 ## 🏗️ Architecture Overview
 
 ```
-src/
-├── config/           # Environment config, constants, DI container
-├── domain/           # Entities, value objects, repository interfaces, ports
-├── application/      # Use cases, application services, DTOs
-├── infrastructure/   # Repositories, GHL HTTP client, n8n dispatcher, queue
-├── presentation/     # Controllers, routes, middlewares, validators, OpenAPI
-└── shared/           # Structured logger, custom errors, response helpers, crypto
+highflow-api/
+├── backend/                  # Pure Express/TypeScript REST API & Automation Middleware
+│   ├── src/                  # Clean Architecture: domain, application, infrastructure, presentation
+│   ├── tests/                # Comprehensive unit & integration tests
+│   ├── Dockerfile            # Backend container definition
+│   └── package.json          # Backend dependencies & scripts
+├── frontend/                 # Standalone React + Vite Control Center Dashboard
+│   ├── src/                  # Interactive visual tester, DLQ inspector, route monitor
+│   ├── vite.config.ts        # Vite dev server proxy & independent build
+│   └── package.json          # Frontend dependencies & scripts
+├── workflows/                # Ready-to-import n8n workflow blueprints
+├── docker-compose.yml        # Multi-container orchestration (backend, n8n, postgres, redis)
+└── package.json              # Root workspace orchestrator
 ```
 
 ---
 
 ## 🚀 Quick Start
 
-### 1. Clone and Install Dependencies
+### 1. Install Dependencies
+
+Install all root, backend, and frontend workspace dependencies in one step:
 
 ```bash
-git clone https://github.com/Front-devs/highflow-api.git
-cd highflow-api
 npm install
 ```
 
 ### 2. Configure Environment
 
 ```bash
-cp .env.example .env
+# Configure backend environment
+cp backend/.env.example backend/.env
+
+# Optional: configure frontend environment (if overriding API URL)
+cp frontend/.env.example frontend/.env
 ```
 
-### 3. Run the Development Server
+### 3. Run Development Servers
+
+Run both Backend API (`:4000`) and Frontend Dashboard (`:3000`) concurrently:
 
 ```bash
 npm run dev
 ```
 
-Server will start on `http://localhost:4000`.
-Explore the interactive Swagger Documentation at `http://localhost:4000/api/v1/docs`.
+Or run each service independently:
 
-### 4. Run with Docker Compose
+```bash
+# Run backend only (http://localhost:4000)
+npm run dev:backend
+
+# Run frontend only (http://localhost:3000)
+npm run dev:frontend
+```
+
+- **Interactive Control Center**: [http://localhost:3000](http://localhost:3000)
+- **Interactive Swagger Documentation**: [http://localhost:4000/api/v1/docs](http://localhost:4000/api/v1/docs)
+- **API Health Check**: [http://localhost:4000/health](http://localhost:4000/health)
+
+### 4. Build for Production
+
+```bash
+# Build both backend & frontend
+npm run build
+
+# Or build individually
+npm run build:backend
+npm run build:frontend
+```
+
+### 5. Run with Docker Compose
 
 ```bash
 docker-compose up -d

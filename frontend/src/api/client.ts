@@ -1,0 +1,60 @@
+import type { WorkflowRoute, DlqStats } from '../types';
+
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
+
+const getUrl = (endpoint: string): string => `${API_BASE}${endpoint}`;
+
+export interface ApiResponse<T = any> {
+  success: boolean;
+  message?: string;
+  data?: T;
+  statusCode?: number;
+}
+
+export const apiClient = {
+  async getHealth(): Promise<{ ok: boolean; status?: string }> {
+    try {
+      const res = await fetch(getUrl('/health'));
+      return { ok: res.ok };
+    } catch {
+      return { ok: false };
+    }
+  },
+
+  async getRoutes(): Promise<WorkflowRoute[]> {
+    const res = await fetch(getUrl('/api/v1/n8n/routes'));
+    if (!res.ok) throw new Error(`Failed to fetch routes: ${res.statusText}`);
+    const json: ApiResponse<WorkflowRoute[]> = await res.json();
+    return json.data || [];
+  },
+
+  async getDlqStats(): Promise<DlqStats> {
+    const res = await fetch(getUrl('/api/v1/dlq/stats'));
+    if (!res.ok) throw new Error(`Failed to fetch DLQ stats: ${res.statusText}`);
+    const json: ApiResponse<DlqStats> = await res.json();
+    return json.data || { count: 0, entries: [] };
+  },
+
+  async purgeDlq(): Promise<void> {
+    const res = await fetch(getUrl('/api/v1/dlq/purge'), { method: 'DELETE' });
+    if (!res.ok) throw new Error(`Failed to purge DLQ: ${res.statusText}`);
+  },
+
+  async sendGhlWebhook(
+    locationId: string,
+    payload: Record<string, any>,
+    signature = 'mock_valid_signature_hash',
+  ): Promise<{ res: Response; data: any }> {
+    const url = getUrl(`/api/v1/webhooks/ghl/${encodeURIComponent(locationId)}`);
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-GHL-Signature': signature,
+      },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    return { res, data };
+  },
+};

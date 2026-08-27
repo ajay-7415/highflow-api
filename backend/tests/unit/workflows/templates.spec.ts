@@ -2,7 +2,9 @@ import fs from 'fs';
 import path from 'path';
 
 describe('n8n Workflow Blueprints (Unit)', () => {
-  const workflowsDir = path.resolve(__dirname, '../../../workflows');
+  const workflowsDir = fs.existsSync(path.resolve(__dirname, '../../../../workflows'))
+    ? path.resolve(__dirname, '../../../../workflows')
+    : path.resolve(__dirname, '../../../workflows');
   const templateFiles = [
     'ghl-lead-enrichment-pipeline.json',
     'ghl-missed-call-sms-ai-responder.json',

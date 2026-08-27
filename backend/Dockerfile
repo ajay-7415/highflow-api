@@ -32,7 +32,6 @@ COPY package*.json ./
 RUN npm ci --only=production && npm cache clean --force
 
 COPY --from=builder /app/dist ./dist
-COPY workflows/ ./workflows/
 
 USER highflow
 
