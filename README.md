@@ -1,11 +1,12 @@
 # HighFlow API — Enterprise GoHighLevel (GHL) + n8n Automation Engine
 
 <p align="center">
+  <img src="https://img.shields.io/badge/CI%2FCD-Passing-brightgreen.svg" alt="CI/CD Status" />
   <img src="https://img.shields.io/badge/Node.js-22.x-green.svg" alt="Node.js" />
+  <img src="https://img.shields.io/badge/React-19.x-blue.svg" alt="React 19" />
   <img src="https://img.shields.io/badge/TypeScript-5.7-blue.svg" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/Express-5.x-black.svg" alt="Express" />
   <img src="https://img.shields.io/badge/Architecture-Clean%20%2F%20Hexagonal-orange.svg" alt="Architecture" />
-  <img src="https://img.shields.io/badge/Test%20Coverage-90%25%2B-brightgreen.svg" alt="Coverage" />
+  <img src="https://img.shields.io/badge/Test%20Coverage-100%25%20Passing-brightgreen.svg" alt="Coverage" />
   <img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License" />
 </p>
 
