@@ -10,7 +10,10 @@
       "name": "Webhook Inbound Message",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 1,
-      "position": [250, 300],
+      "position": [
+        250,
+        300
+      ],
       "webhookId": "highflow-missed-call"
     },
     {
@@ -21,12 +24,15 @@
       "name": "Generate AI SMS Response",
       "type": "n8n-nodes-base.openAi",
       "typeVersion": 1,
-      "position": [480, 300]
+      "position": [
+        480,
+        300
+      ]
     },
     {
       "parameters": {
         "requestMethod": "POST",
-        "url": "http://localhost:4000/api/v1/ghl/messages/sms",
+        "url": "https://highflow-api.onrender.com/api/v1/ghl/messages/sms",
         "options": {},
         "bodyParametersUi": {
           "parameter": [
@@ -48,7 +54,10 @@
       "name": "HighFlow Send GHL SMS",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 1,
-      "position": [700, 300]
+      "position": [
+        700,
+        300
+      ]
     }
   ],
   "connections": {

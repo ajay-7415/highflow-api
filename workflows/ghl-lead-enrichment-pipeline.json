@@ -10,7 +10,10 @@
       "name": "Webhook Inbound Lead",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 1,
-      "position": [250, 300],
+      "position": [
+        250,
+        300
+      ],
       "webhookId": "highflow-lead-enrichment"
     },
     {
@@ -21,7 +24,10 @@
       "name": "OpenAI AI Enrichment",
       "type": "n8n-nodes-base.openAi",
       "typeVersion": 1,
-      "position": [480, 300]
+      "position": [
+        480,
+        300
+      ]
     },
     {
       "parameters": {
@@ -31,7 +37,10 @@
       "name": "Slack Notification",
       "type": "n8n-nodes-base.slack",
       "typeVersion": 1,
-      "position": [700, 200]
+      "position": [
+        700,
+        200
+      ]
     },
     {
       "parameters": {
@@ -58,7 +67,10 @@
       "name": "HighFlow API Callback",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 1,
-      "position": [700, 400]
+      "position": [
+        700,
+        400
+      ]
     }
   ],
   "connections": {
