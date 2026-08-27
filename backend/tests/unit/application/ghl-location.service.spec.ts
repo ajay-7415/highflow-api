@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { GhlLocationService } from '../../../src/application/services/ghl-location.service';
 import { InMemoryGhlLocationRepository } from '../../../src/infrastructure/repositories/in-memory-ghl-location.repository';
 import { MockGhlClient } from '../../../src/infrastructure/adapters/mock-ghl.client';
-import { ConflictError, NotFoundError } from '../../../src/shared/errors/app-error';
+import { ConflictError } from '../../../src/shared/errors/app-error';
 
 describe('GhlLocationService (Unit)', () => {
   let service: GhlLocationService;

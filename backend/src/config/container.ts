@@ -10,6 +10,7 @@ import { InMemoryWorkflowExecutionRepository } from '../infrastructure/repositor
 import { MockGhlClient } from '../infrastructure/adapters/mock-ghl.client';
 import { MockN8nDispatcher } from '../infrastructure/adapters/mock-n8n.dispatcher';
 import { EventQueue } from '../infrastructure/queue/event-queue';
+import { QueueWorker } from '../infrastructure/queue/queue-worker';
 import { IdempotencyService } from '../infrastructure/services/idempotency.service';
 import { JwtService } from '../infrastructure/services/jwt.service';
 import { AuthService } from '../application/services/auth.service';
@@ -32,6 +33,7 @@ container.registerSingleton('IWorkflowExecutionRepository', InMemoryWorkflowExec
 container.registerSingleton('IGhlClient', MockGhlClient);
 container.registerSingleton('IN8nDispatcher', MockN8nDispatcher);
 container.registerSingleton(EventQueue, EventQueue);
+container.registerSingleton(QueueWorker, QueueWorker);
 container.registerSingleton(IdempotencyService, IdempotencyService);
 
 // Services

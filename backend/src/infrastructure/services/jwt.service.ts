@@ -43,7 +43,7 @@ export class JwtService {
     try {
       const decoded = jwt.verify(token, envConfig.JWT_SECRET) as JwtPayload;
       return decoded;
-    } catch (error) {
+    } catch {
       throw new AuthenticationError('Invalid or expired access token');
     }
   }
@@ -52,7 +52,7 @@ export class JwtService {
     try {
       const decoded = jwt.verify(token, envConfig.JWT_REFRESH_SECRET) as { userId: string };
       return decoded;
-    } catch (error) {
+    } catch {
       throw new AuthenticationError('Invalid or expired refresh token');
     }
   }

@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { ApiKeyService } from '../../../src/application/services/api-key.service';
 import { InMemoryApiKeyRepository } from '../../../src/infrastructure/repositories/in-memory-api-key.repository';
-import { NotFoundError, AuthorizationError } from '../../../src/shared/errors/app-error';
+import { AuthorizationError } from '../../../src/shared/errors/app-error';
 
 describe('ApiKeyService (Unit)', () => {
   let apiKeyService: ApiKeyService;

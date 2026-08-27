@@ -1,4 +1,3 @@
-import { USER_ROLES } from '../../config/constants';
 import { UserRole } from './user.entity';
 
 export interface ApiKeyProps {

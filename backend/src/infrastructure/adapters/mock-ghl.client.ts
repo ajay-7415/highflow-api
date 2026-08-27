@@ -26,7 +26,7 @@ export class MockGhlClient implements IGhlClient {
     };
   }
 
-  async refreshAccessToken(refreshToken: string): Promise<GhlTokenResponse> {
+  async refreshAccessToken(_refreshToken: string): Promise<GhlTokenResponse> {
     return {
       access_token: `mock_ghl_access_refreshed_${crypto.randomUUID()}`,
       refresh_token: `mock_ghl_refresh_new_${crypto.randomUUID()}`,
