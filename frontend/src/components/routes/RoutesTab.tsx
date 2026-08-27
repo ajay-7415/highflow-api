@@ -76,7 +76,6 @@ export const RoutesTab: React.FC<RoutesTabProps> = React.memo(
                   </tr>
                 ))
               ) : (
-              ) : (
                 <>
                   {(() => {
                     const n8nBase =
