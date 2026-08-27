@@ -76,115 +76,127 @@ export const RoutesTab: React.FC<RoutesTabProps> = React.memo(
                   </tr>
                 ))
               ) : (
+              ) : (
                 <>
-                  <tr>
-                    <td>
-                      <strong>AI Lead Scoring Route</strong>
-                    </td>
-                    <td>
-                      <code>ContactCreated</code>
-                    </td>
-                    <td>
-                      <span style={{ color: '#38bdf8' }}>
-                        http://localhost:5678/webhook/lead-enrichment
-                      </span>
-                    </td>
-                    <td>
-                      <span className="badge-tag">VIP</span>
-                    </td>
-                    <td>
-                      <span style={{ color: '#10b981', fontWeight: 600 }}>ACTIVE</span>
-                    </td>
-                    <td>
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        onClick={() =>
-                          onTestRoute?.({
-                            id: 'default-1',
-                            name: 'AI Lead Scoring Route',
-                            eventType: 'ContactCreated',
-                            n8nWebhookUrl: 'http://localhost:5678/webhook/lead-enrichment',
-                            isActive: true,
-                          })
-                        }
-                      >
-                        ⚡ Test
-                      </button>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <strong>Missed Call AI Auto-Responder</strong>
-                    </td>
-                    <td>
-                      <code>InboundMessage</code>
-                    </td>
-                    <td>
-                      <span style={{ color: '#38bdf8' }}>
-                        http://localhost:5678/webhook/missed-call
-                      </span>
-                    </td>
-                    <td>
-                      <span className="badge-tag">MISSED_CALL</span>
-                    </td>
-                    <td>
-                      <span style={{ color: '#10b981', fontWeight: 600 }}>ACTIVE</span>
-                    </td>
-                    <td>
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        onClick={() =>
-                          onTestRoute?.({
-                            id: 'default-2',
-                            name: 'Missed Call AI Auto-Responder',
-                            eventType: 'InboundMessage',
-                            n8nWebhookUrl: 'http://localhost:5678/webhook/missed-call',
-                            isActive: true,
-                          })
-                        }
-                      >
-                        ⚡ Test
-                      </button>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <strong>Stripe Checkout WON Sync</strong>
-                    </td>
-                    <td>
-                      <code>OpportunityStageChanged</code>
-                    </td>
-                    <td>
-                      <span style={{ color: '#38bdf8' }}>
-                        http://localhost:5678/webhook/stripe-sync
-                      </span>
-                    </td>
-                    <td>
-                      <span className="badge-tag">STRIPE</span>
-                    </td>
-                    <td>
-                      <span style={{ color: '#10b981', fontWeight: 600 }}>ACTIVE</span>
-                    </td>
-                    <td>
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        onClick={() =>
-                          onTestRoute?.({
-                            id: 'default-3',
-                            name: 'Stripe Checkout WON Sync',
-                            eventType: 'OpportunityStageChanged',
-                            n8nWebhookUrl: 'http://localhost:5678/webhook/stripe-sync',
-                            isActive: true,
-                          })
-                        }
-                      >
-                        ⚡ Test
-                      </button>
-                    </td>
-                  </tr>
+                  {(() => {
+                    const n8nBase =
+                      typeof window !== 'undefined' && window.location.hostname !== 'localhost'
+                        ? 'https://n8n.highflow.io/webhook'
+                        : 'http://localhost:5678/webhook';
+
+                    return (
+                      <>
+                        <tr>
+                          <td>
+                            <strong>AI Lead Scoring Route</strong>
+                          </td>
+                          <td>
+                            <code>ContactCreated</code>
+                          </td>
+                          <td>
+                            <span style={{ color: '#38bdf8' }}>
+                              {`${n8nBase}/lead-enrichment`}
+                            </span>
+                          </td>
+                          <td>
+                            <span className="badge-tag">VIP</span>
+                          </td>
+                          <td>
+                            <span style={{ color: '#10b981', fontWeight: 600 }}>ACTIVE</span>
+                          </td>
+                          <td>
+                            <button
+                              type="button"
+                              className="btn btn-secondary btn-sm"
+                              onClick={() =>
+                                onTestRoute?.({
+                                  id: 'default-1',
+                                  name: 'AI Lead Scoring Route',
+                                  eventType: 'ContactCreated',
+                                  n8nWebhookUrl: `${n8nBase}/lead-enrichment`,
+                                  isActive: true,
+                                })
+                              }
+                            >
+                              ⚡ Test
+                            </button>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td>
+                            <strong>Missed Call AI Auto-Responder</strong>
+                          </td>
+                          <td>
+                            <code>InboundMessage</code>
+                          </td>
+                          <td>
+                            <span style={{ color: '#38bdf8' }}>
+                              {`${n8nBase}/missed-call`}
+                            </span>
+                          </td>
+                          <td>
+                            <span className="badge-tag">MISSED_CALL</span>
+                          </td>
+                          <td>
+                            <span style={{ color: '#10b981', fontWeight: 600 }}>ACTIVE</span>
+                          </td>
+                          <td>
+                            <button
+                              type="button"
+                              className="btn btn-secondary btn-sm"
+                              onClick={() =>
+                                onTestRoute?.({
+                                  id: 'default-2',
+                                  name: 'Missed Call AI Auto-Responder',
+                                  eventType: 'InboundMessage',
+                                  n8nWebhookUrl: `${n8nBase}/missed-call`,
+                                  isActive: true,
+                                })
+                              }
+                            >
+                              ⚡ Test
+                            </button>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td>
+                            <strong>Stripe Checkout WON Sync</strong>
+                          </td>
+                          <td>
+                            <code>OpportunityStageChanged</code>
+                          </td>
+                          <td>
+                            <span style={{ color: '#38bdf8' }}>
+                              {`${n8nBase}/stripe-sync`}
+                            </span>
+                          </td>
+                          <td>
+                            <span className="badge-tag">STRIPE</span>
+                          </td>
+                          <td>
+                            <span style={{ color: '#10b981', fontWeight: 600 }}>ACTIVE</span>
+                          </td>
+                          <td>
+                            <button
+                              type="button"
+                              className="btn btn-secondary btn-sm"
+                              onClick={() =>
+                                onTestRoute?.({
+                                  id: 'default-3',
+                                  name: 'Stripe Checkout WON Sync',
+                                  eventType: 'OpportunityStageChanged',
+                                  n8nWebhookUrl: `${n8nBase}/stripe-sync`,
+                                  isActive: true,
+                                })
+                              }
+                            >
+                              ⚡ Test
+                            </button>
+                          </td>
+                        </tr>
+                      </>
+                    );
+                  })()}
                 </>
               )}
             </tbody>
