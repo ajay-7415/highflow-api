@@ -7,6 +7,15 @@ export const standardRateLimiter = rateLimit({
   limit: envConfig.RATE_LIMIT_MAX_REQUESTS,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
+  skip: (req) => {
+    const url = req.originalUrl || req.url || '';
+    return (
+      url === '/health' ||
+      url === '/ready' ||
+      url.includes('/webhooks') ||
+      url.includes('/events/stream')
+    );
+  },
   handler: (req, res) => {
     return ApiResponse.error(
       res,

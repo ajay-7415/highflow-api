@@ -59,7 +59,13 @@ export const apiClient = {
       },
       body: JSON.stringify(payload),
     });
-    const data = await res.json();
+    let data: any;
+    try {
+      data = await res.json();
+    } catch {
+      const text = await res.text().catch(() => '');
+      data = { success: res.ok, message: text || res.statusText };
+    }
     return { res, data };
   },
 };

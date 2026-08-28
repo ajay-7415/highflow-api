@@ -33,6 +33,7 @@ export function useEventStream(authToken?: string) {
   const [activeClients, setActiveClients] = useState<number>(1);
   const eventSourceRef = useRef<EventSource | null>(null);
   const reconnectTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const reconnectAttemptsRef = useRef<number>(0);
 
   const appendEvent = useCallback((type: string, data: any) => {
     const newMessage: LiveStreamMessage = {
@@ -59,10 +60,12 @@ export function useEventStream(authToken?: string) {
 
       es.onopen = () => {
         setIsConnected(true);
+        reconnectAttemptsRef.current = 0;
       };
 
       es.addEventListener('connected', (event: MessageEvent) => {
         setIsConnected(true);
+        reconnectAttemptsRef.current = 0;
         try {
           const parsed = JSON.parse(event.data);
           if (parsed.activeClients) setActiveClients(parsed.activeClients);
@@ -95,9 +98,11 @@ export function useEventStream(authToken?: string) {
         setIsConnected(false);
         es.close();
         if (reconnectTimeoutRef.current) clearTimeout(reconnectTimeoutRef.current);
+        const delay = Math.min(3000 * Math.pow(1.5, reconnectAttemptsRef.current), 30000);
+        reconnectAttemptsRef.current += 1;
         reconnectTimeoutRef.current = setTimeout(() => {
           connect();
-        }, 3000);
+        }, delay);
       };
     } catch {
       setIsConnected(false);

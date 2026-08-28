@@ -107,10 +107,14 @@ export function useWebhookSimulator(onNotify?: (msg: string, type?: 'success' | 
           }
         } else {
           setStatusCodeBadge({
-            text: `${response.status} ${response.statusText}`,
+            text: `${response.status} ${response.statusText || 'Error'}`,
             type: 'badge-error',
           });
-          onNotify?.(data.message || 'Webhook rejected', 'error');
+          const errorMsg =
+            data?.message ||
+            (data?.errors && data.errors[0]?.message) ||
+            `Webhook rejected (${response.status})`;
+          onNotify?.(errorMsg, 'error');
         }
 
         setServerResponseJson(JSON.stringify(data, null, 2));

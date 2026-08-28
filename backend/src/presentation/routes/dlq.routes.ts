@@ -2,10 +2,24 @@ import { Router } from 'express';
 import { DlqController } from '../controllers/dlq.controller';
 import { validateRequest } from '../middleware/validate.middleware';
 import { listDlqQuerySchema } from '../validators/event.validator';
-import { authenticateJwt, requireRole } from '../middleware/auth.middleware';
+import { authenticateJwt, optionalAuthenticateJwt, requireRole } from '../middleware/auth.middleware';
 import { USER_ROLES } from '../../config/constants';
 
 const router = Router();
+
+/**
+ * @openapi
+ * /dlq/stats:
+ *   get:
+ *     summary: Get DLQ queue statistics
+ *     tags: [Dead Letter Queue]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: DLQ statistics
+ */
+router.get('/stats', optionalAuthenticateJwt, DlqController.getStats);
 
 router.use(authenticateJwt);
 router.use(requireRole([USER_ROLES.ADMIN]));
@@ -30,20 +44,6 @@ router.use(requireRole([USER_ROLES.ADMIN]));
  *         description: List of DLQ events
  */
 router.get('/', validateRequest({ query: listDlqQuerySchema }), DlqController.listDlq);
-
-/**
- * @openapi
- * /dlq/stats:
- *   get:
- *     summary: Get DLQ queue statistics
- *     tags: [Dead Letter Queue]
- *     security:
- *       - bearerAuth: []
- *     responses:
- *       200:
- *         description: DLQ statistics
- */
-router.get('/stats', DlqController.getStats);
 
 /**
  * @openapi

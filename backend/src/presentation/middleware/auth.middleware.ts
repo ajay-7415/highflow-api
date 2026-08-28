@@ -43,6 +43,31 @@ export const authenticateJwt = (req: Request, _res: Response, next: NextFunction
   }
 };
 
+export const optionalAuthenticateJwt = (req: Request, _res: Response, next: NextFunction): void => {
+  const authHeader = req.headers.authorization;
+  let token: string | undefined;
+
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    token = authHeader.split(' ')[1];
+  } else if (typeof req.query.token === 'string' && req.query.token) {
+    token = req.query.token;
+  }
+
+  if (!token) {
+    return next();
+  }
+
+  try {
+    const jwtService = container.resolve(JwtService);
+    const decoded = jwtService.verifyAccessToken(token);
+    req.user = decoded;
+    next();
+  } catch {
+    // If token is invalid or expired, continue unauthenticated
+    next();
+  }
+};
+
 export const authenticateApiKey = async (
   req: Request,
   _res: Response,

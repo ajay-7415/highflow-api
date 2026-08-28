@@ -59,7 +59,7 @@ export const envConfig: EnvConfig = {
   QUEUE_MAX_RETRIES: parseInt(process.env.QUEUE_MAX_RETRIES || '5', 10),
   QUEUE_BACKOFF_FACTOR_MS: parseInt(process.env.QUEUE_BACKOFF_FACTOR_MS || '1000', 10),
   RATE_LIMIT_WINDOW_MS: parseInt(process.env.RATE_LIMIT_WINDOW_MS || '900000', 10),
-  RATE_LIMIT_MAX_REQUESTS: parseInt(process.env.RATE_LIMIT_MAX_REQUESTS || '100', 10),
+  RATE_LIMIT_MAX_REQUESTS: parseInt(process.env.RATE_LIMIT_MAX_REQUESTS || '1000', 10),
   LOG_LEVEL: process.env.LOG_LEVEL || 'info',
   ERROR_TRACKING_DSN: process.env.ERROR_TRACKING_DSN,
 };

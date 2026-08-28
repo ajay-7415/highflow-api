@@ -15,6 +15,9 @@ import { ApiResponse } from './shared/utils/api-response';
 export const createApp = (): Application => {
   const app = express();
 
+  // Trust reverse proxy (Cloudflare, Render, Vercel) for accurate client IP in rate limiting
+  app.set('trust proxy', 1);
+
   // Basic security headers
   app.use(
     helmet({

@@ -1,14 +1,12 @@
 import { Router } from 'express';
 import { container } from 'tsyringe';
 import { EventController } from '../controllers/event.controller';
-import { authenticateJwt, requireRole } from '../middleware/auth.middleware';
+import { authenticateJwt, optionalAuthenticateJwt, requireRole } from '../middleware/auth.middleware';
 import { USER_ROLES } from '../../config/constants';
 
 export const createEventRouter = (): Router => {
   const router = Router();
   const controller = container.resolve(EventController);
-
-  router.use(authenticateJwt);
 
   /**
    * @openapi
@@ -21,7 +19,7 @@ export const createEventRouter = (): Router => {
    */
   router.get(
     '/stream',
-    requireRole([USER_ROLES.ADMIN, USER_ROLES.OPERATOR, USER_ROLES.VIEWER]),
+    optionalAuthenticateJwt,
     controller.streamEvents,
   );
 
@@ -36,6 +34,7 @@ export const createEventRouter = (): Router => {
    */
   router.get(
     '/',
+    authenticateJwt,
     requireRole([USER_ROLES.ADMIN, USER_ROLES.OPERATOR, USER_ROLES.VIEWER]),
     controller.listEvents,
   );
@@ -51,6 +50,7 @@ export const createEventRouter = (): Router => {
    */
   router.get(
     '/:id',
+    authenticateJwt,
     requireRole([USER_ROLES.ADMIN, USER_ROLES.OPERATOR, USER_ROLES.VIEWER]),
     controller.getEventById,
   );
