@@ -21,11 +21,18 @@ declare global {
 
 export const authenticateJwt = (req: Request, _res: Response, next: NextFunction): void => {
   const authHeader = req.headers.authorization;
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+  let token: string | undefined;
+
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    token = authHeader.split(' ')[1];
+  } else if (typeof req.query.token === 'string' && req.query.token) {
+    token = req.query.token;
+  }
+
+  if (!token) {
     return next(new AuthenticationError('Bearer authorization token is required'));
   }
 
-  const token = authHeader.split(' ')[1];
   try {
     const jwtService = container.resolve(JwtService);
     const decoded = jwtService.verifyAccessToken(token);

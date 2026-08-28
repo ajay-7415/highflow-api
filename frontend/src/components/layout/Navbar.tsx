@@ -3,9 +3,10 @@ import React from 'react';
 interface NavbarProps {
   systemLive: boolean;
   isChecking?: boolean;
+  streamLive?: boolean;
 }
 
-export const Navbar: React.FC<NavbarProps> = React.memo(({ systemLive, isChecking }) => {
+export const Navbar: React.FC<NavbarProps> = React.memo(({ systemLive, isChecking, streamLive }) => {
   const apiBase = (
     import.meta.env.VITE_API_BASE_URL ||
     (typeof window !== 'undefined' && window.location.hostname !== 'localhost'
@@ -30,6 +31,12 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({ systemLive, isCheckin
         </div>
       </div>
       <div className="header-actions">
+        {streamLive && (
+          <div className="system-status stream-indicator" title="Real-time Server-Sent Events stream connected">
+            <span className="status-dot live-pulse"></span>
+            <span className="status-text">📡 Live SSE Stream</span>
+          </div>
+        )}
         <div className="system-status">
           <span className={`status-dot ${systemLive ? 'live' : 'offline'}`}></span>
           <span className="status-text">

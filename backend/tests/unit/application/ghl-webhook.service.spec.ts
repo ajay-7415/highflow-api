@@ -5,6 +5,7 @@ import { InMemoryEventRepository } from '../../../src/infrastructure/repositorie
 import { InMemoryDlqRepository } from '../../../src/infrastructure/repositories/in-memory-dlq.repository';
 import { InMemoryGhlLocationRepository } from '../../../src/infrastructure/repositories/in-memory-ghl-location.repository';
 import { EventQueue } from '../../../src/infrastructure/queue/event-queue';
+import { EventStreamService } from '../../../src/infrastructure/services/event-stream.service';
 import { IdempotencyService } from '../../../src/infrastructure/services/idempotency.service';
 import { GhlLocation } from '../../../src/domain/entities/ghl-location.entity';
 import { CryptoUtils } from '../../../src/shared/utils/crypto.utils';
@@ -24,7 +25,8 @@ describe('GhlWebhookService (Unit)', () => {
     idempotencyService = new IdempotencyService();
 
     const queue = new EventQueue();
-    const eventQueueService = new EventQueueService(eventRepo, dlqRepo, queue);
+    const eventStreamService = new EventStreamService();
+    const eventQueueService = new EventQueueService(eventRepo, dlqRepo, queue, eventStreamService);
     webhookService = new GhlWebhookService(eventQueueService, idempotencyService, locationRepo);
   });
 

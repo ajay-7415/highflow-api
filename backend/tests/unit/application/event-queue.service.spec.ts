@@ -3,6 +3,7 @@ import { EventQueueService } from '../../../src/application/services/event-queue
 import { InMemoryEventRepository } from '../../../src/infrastructure/repositories/in-memory-event.repository';
 import { InMemoryDlqRepository } from '../../../src/infrastructure/repositories/in-memory-dlq.repository';
 import { EventQueue } from '../../../src/infrastructure/queue/event-queue';
+import { EventStreamService } from '../../../src/infrastructure/services/event-stream.service';
 import { EVENT_STATUS } from '../../../src/config/constants';
 
 describe('EventQueueService (Unit)', () => {
@@ -10,12 +11,18 @@ describe('EventQueueService (Unit)', () => {
   let eventRepo: InMemoryEventRepository;
   let dlqRepo: InMemoryDlqRepository;
   let queue: EventQueue;
+  let streamService: EventStreamService;
 
   beforeEach(() => {
     eventRepo = new InMemoryEventRepository();
     dlqRepo = new InMemoryDlqRepository();
     queue = new EventQueue();
-    service = new EventQueueService(eventRepo, dlqRepo, queue);
+    streamService = new EventStreamService();
+    service = new EventQueueService(eventRepo, dlqRepo, queue, streamService);
+  });
+
+  afterEach(() => {
+    streamService.shutdown();
   });
 
   it('should publish an event to pending queue', async () => {

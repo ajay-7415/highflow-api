@@ -4,6 +4,7 @@ import { IEventRepository } from '../../domain/repositories/event.repository.int
 import { IDlqRepository } from '../../domain/repositories/dlq.repository.interface';
 import { IntegrationEvent } from '../../domain/entities/integration-event.entity';
 import { EventQueue } from '../../infrastructure/queue/event-queue';
+import { EventStreamService } from '../../infrastructure/services/event-stream.service';
 import { EVENT_STATUS } from '../../config/constants';
 import { envConfig } from '../../config/env.config';
 import { NotFoundError } from '../../shared/errors/app-error';
@@ -16,6 +17,7 @@ export class EventQueueService {
     @inject('IEventRepository') private readonly eventRepo: IEventRepository,
     @inject('IDlqRepository') private readonly dlqRepo: IDlqRepository,
     @inject(EventQueue) private readonly eventQueue: EventQueue,
+    @inject(EventStreamService) private readonly eventStreamService: EventStreamService,
   ) {}
 
   public async publishEvent(dto: EnqueueEventDto): Promise<IntegrationEvent> {
@@ -32,7 +34,9 @@ export class EventQueueService {
       updatedAt: new Date(),
     });
 
-    return this.eventRepo.save(event);
+    const saved = await this.eventRepo.save(event);
+    this.eventStreamService.broadcast('event:published', saved.toJSON());
+    return saved;
   }
 
   public async processNextBatch(limit = 10): Promise<{ processed: number; failed: number }> {
@@ -52,6 +56,7 @@ export class EventQueueService {
         event.markCompleted();
         await this.eventRepo.update(event);
         processed++;
+        this.eventStreamService.broadcast('event:processed', event.toJSON());
       } catch (error: any) {
         failed++;
         const backoffMs = this.eventQueue.calculateBackoffMs(event.retryCount + 1);
@@ -61,6 +66,9 @@ export class EventQueueService {
         if (event.status === EVENT_STATUS.DLQ) {
           await this.dlqRepo.save(event);
           AppLogger.warn(`Event ${event.id} moved to Dead Letter Queue (DLQ)`, { eventId: event.id });
+          this.eventStreamService.broadcast('event:dlq', event.toJSON());
+        } else {
+          this.eventStreamService.broadcast('event:failed', event.toJSON());
         }
       }
     }
@@ -87,12 +95,15 @@ export class EventQueueService {
     event.retryFromDlq();
     await this.eventRepo.update(event);
     await this.dlqRepo.remove(eventId);
+    this.eventStreamService.broadcast('event:retried', event.toJSON());
 
     return event.toJSON();
   }
 
   public async purgeDlq(): Promise<{ purgedCount: number }> {
     const purgedCount = await this.dlqRepo.purge();
+    this.eventStreamService.broadcast('dlq:purged', { purgedCount });
     return { purgedCount };
   }
 }
+

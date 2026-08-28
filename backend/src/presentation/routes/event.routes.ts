@@ -12,6 +12,21 @@ export const createEventRouter = (): Router => {
 
   /**
    * @openapi
+   * /api/v1/events/stream:
+   *   get:
+   *     summary: Real-time Server-Sent Events (SSE) stream of integration activity
+   *     tags: [Events]
+   *     security:
+   *       - bearerAuth: []
+   */
+  router.get(
+    '/stream',
+    requireRole([USER_ROLES.ADMIN, USER_ROLES.OPERATOR, USER_ROLES.VIEWER]),
+    controller.streamEvents,
+  );
+
+  /**
+   * @openapi
    * /api/v1/events:
    *   get:
    *     summary: List integration events with telemetry filters

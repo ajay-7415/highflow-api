@@ -5,6 +5,7 @@ import { useSystemHealth } from './hooks/useSystemHealth';
 import { useWorkflowRoutes } from './hooks/useWorkflowRoutes';
 import { useDlq } from './hooks/useDlq';
 import { useWebhookSimulator } from './hooks/useWebhookSimulator';
+import { useEventStream } from './hooks/useEventStream';
 import { Navbar } from './components/layout/Navbar';
 import { MetricsGrid } from './components/layout/MetricsGrid';
 import { TabNavigation } from './components/layout/TabNavigation';
@@ -20,6 +21,7 @@ export function App() {
   // Custom Domain Hooks
   const { toasts, showToast } = useToast();
   const { isLive: systemLive, isChecking: isHealthChecking } = useSystemHealth(15000);
+  const stream = useEventStream();
   const { routes, isLoading: isRoutesLoading, refreshRoutes } = useWorkflowRoutes();
   const { dlqStats, isLoading: isDlqLoading, refreshDlq, purgeDlq } = useDlq();
 
@@ -54,7 +56,7 @@ export function App() {
       <div className="bg-glow bg-glow-2"></div>
 
       {/* Top Navbar */}
-      <Navbar systemLive={systemLive} isChecking={isHealthChecking} />
+      <Navbar systemLive={systemLive} isChecking={isHealthChecking} streamLive={stream.isConnected} />
 
       {/* High-Level Overview Metrics */}
       <MetricsGrid

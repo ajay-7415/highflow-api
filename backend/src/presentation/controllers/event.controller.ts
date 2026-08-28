@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { injectable, inject } from 'tsyringe';
 import { IEventRepository } from '../../domain/repositories/event.repository.interface';
+import { EventStreamService } from '../../infrastructure/services/event-stream.service';
 import { ApiResponse } from '../../shared/utils/api-response';
 import { EventStatus } from '../../domain/entities/integration-event.entity';
 
@@ -9,7 +10,13 @@ export class EventController {
   constructor(
     @inject('IEventRepository')
     private readonly eventRepo: IEventRepository,
+    @inject(EventStreamService)
+    private readonly eventStreamService: EventStreamService,
   ) {}
+
+  public streamEvents = (req: Request, res: Response): void => {
+    this.eventStreamService.addClient(res);
+  };
 
   public listEvents = async (req: Request, res: Response): Promise<void> => {
     const { status, locationId, eventType, limit, offset } = req.query;
@@ -45,3 +52,4 @@ export class EventController {
     ApiResponse.success(res, event.toJSON());
   };
 }
+
