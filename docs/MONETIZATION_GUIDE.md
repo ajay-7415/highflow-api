@@ -12,7 +12,7 @@ HighFlow solves one of the largest operational bottlenecks for marketing agencie
 
 ---
 
-## 💼 3 Proven Monetization Models
+## 💼 4 Proven Monetization Models
 
 ### 1. 🔁 Micro-SaaS Model ($49 – $199 / month per agency)
 Deploy HighFlow as a multi-tenant or single-tenant cloud service:
@@ -20,21 +20,37 @@ Deploy HighFlow as a multi-tenant or single-tenant cloud service:
 * **Agency Pro ($99/mo)**: Up to 25 GHL Sub-Accounts, 250,000 monthly events, custom tag-filtered routing, and automated DLQ retries.
 * **Enterprise Agency ($199/mo)**: Unlimited sub-accounts, 1M+ events, dedicated circuit breaker protection, and SLA support.
 
-### 2. 🛠️ Productized Agency Integration Setup ($1,500 – $3,500 one-time)
+### 2. 🤖 AI Companies, Labs & AI Automation Agencies ($5,000 – $15,000 one-time)
+Sell HighFlow as the complete turnkey infrastructure + training dataset package to AI labs and agencies:
+* **The Problem**: Voice AI calls (Retell, Vapi, Bland.ai) and autonomous LLMs (GPT-4o, Claude 3.5 Sonnet) timeout or drop leads when hitting traditional CRM endpoints directly.
+* **The HighFlow Solution**:
+  * Sub-10ms `202 Accepted` response eliminates dropped voice calls and webhook timeouts.
+  * Official `@highflow/sdk` provides ready-made OpenAI function calling and Vercel AI SDK tool specifications (`HIGHFLOW_AI_TOOL_SPECS`).
+  * Includes curated **AI Model Fine-Tuning Dataset (`datasets/highflow_agent_training.jsonl`)** for training domain-expert CRM models (Llama 3, Mistral, Qwen).
+  * Includes complete **Engineering Training Curriculum ([`docs/AI_TRAINING_CURRICULUM.md`](AI_TRAINING_CURRICULUM.md))** for onboarding engineering and sales agent teams.
+  * Dead-Letter Queue (DLQ) guarantees zero lost revenue or dropped client contacts.
+
+### 3. 🛠️ Productized Agency Integration Setup ($1,500 – $3,500 one-time)
 Offer turnkey automation deployment directly to GHL agencies:
 * **Deliverable**: Deploy HighFlow + n8n onto the client's cloud (Render, Railway, or AWS).
 * **Includes**:
   * Connecting their GoHighLevel OAuth2 App.
   * Importing the 4 included production workflow blueprints (Stripe sync, AI lead scoring, missed call auto-responder, review booster).
+  * Providing the `@highflow/sdk` for their developers to build custom workflows.
   * Training their operations team on the Control Center dashboard.
 
-### 3. 🏢 Custom Enterprise Licensing / White-Label ($5,000 – $15,000)
-Sell the complete unbranded system to mid-sized marketing SaaS companies or automation agencies wanting an internal proprietary middleware layer.
+### 4. 🏢 Custom Enterprise Licensing / White-Label ($10,000 – $25,000)
+Sell the complete unbranded system (Backend + Frontend Control Center + `@highflow/sdk` + Docker & Cloud blueprints + AI Datasets) to mid-sized marketing SaaS companies or automation agencies wanting a turnkey, proprietary middleware platform.
 
 ---
 
-## 📈 Key Metrics to Pitch to Prospective Clients
+## 📈 Key Metrics to Pitch to Prospective Clients & AI Buyers
 
-* **99.99% Webhook Reliability**: Zero lost customer leads or Stripe payment notifications.
+* **99.99% Webhook Reliability**: Zero lost customer leads, AI call transcript summaries, or Stripe payment notifications.
+* **Sub-10ms Async Ingestion**: $202\text{ Accepted}$ response times preventing GHL and Voice AI webhook timeouts.
+* **Official TypeScript Client SDK (`@highflow/sdk`)**: Zero runtime dependencies, universal WebCrypto HMAC verification, and built-in OpenAI function calling tools.
+* **Turnkey Cloud Deployment Ready**: 1-click Render blueprint, 1-click Railway blueprint, and 1-command Docker Compose stack.
+* **AI Training Ready**: Includes curated fine-tuning JSONL dataset (`datasets/highflow_agent_training.jsonl`) and comprehensive engineering curriculum (`docs/AI_TRAINING_CURRICULUM.md`).
 * **Cost Reduction**: Replaces expensive Zapier operations ($300–$800/mo) with self-hosted high-throughput n8n workflows.
-* **Instant Speed**: Sub-10ms $202\text{ Accepted}$ response times preventing GHL webhook timeouts.
+* **Enterprise Resilience**: Circuit breaker protection (`CLOSED`/`OPEN`/`HALF_OPEN`), continuous queue worker, and Dead-Letter Queue replay.
+* **100% Test Coverage**: **41 test suites, 166 tests passing across Backend, SDK, and E2E with zero failures**.

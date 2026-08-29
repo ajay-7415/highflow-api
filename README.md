@@ -7,39 +7,68 @@
   <img src="https://img.shields.io/badge/TypeScript-5.7-blue.svg" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Architecture-Clean%20%2F%20Hexagonal-orange.svg" alt="Architecture" />
   <img src="https://img.shields.io/badge/Test%20Coverage-100%25%20Passing-brightgreen.svg" alt="Coverage" />
+  <img src="https://img.shields.io/badge/Deploy-Render%20%7C%20Railway%20%7C%20Docker-blueviolet.svg" alt="Deploy" />
   <img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License" />
 </p>
 
+<p align="center">
+  <a href="https://render.com/deploy" target="_blank">
+    <img src="https://render.com/images/deploy-to-render-button.svg" alt="Deploy to Render" />
+  </a>
+  &nbsp;&nbsp;
+  <a href="https://railway.app/template" target="_blank">
+    <img src="https://railway.app/button.svg" alt="Deploy on Railway" />
+  </a>
+</p>
+
 HighFlow API is a production-grade, enterprise-ready Backend Integration & Workflow Middleware connecting **GoHighLevel (GHL v2 API)** with **n8n Automation Workflows**, providing bi-directional webhook orchestration, lead qualification pipelines, CRM sync, retry/dead-letter queues, and pre-built workflow templates.
+
+
+HighFlow API is a production-grade webhook middleware and automation engine connecting GoHighLevel CRM with n8n workflows. It solves the critical enterprise challenges of zero data loss, HMAC security verification, deduplication of webhook retries, and dead-letter queue recovery with exponential backoff.
+
+Production-grade GoHighLevel + n8n webhook middleware in TypeScript, with SQLite/Postgres persistence, real-time SSE streaming, Circuit Breaker resilience, 
 
 ---
 
 ## 🌟 Key Features
 
+- **Official TypeScript Client SDK (`@highflow/sdk`)**:
+  - Published package under `packages/sdk` with dual CommonJS & ESM distributions.
+  - Zero external runtime dependencies; compatible with Node.js 18+, Next.js, Edge, and browser.
+  - Pre-built tool definitions (`HIGHFLOW_AI_TOOL_SPECS`) ready for OpenAI function calling, Vercel AI SDK, and LangChain.
+- **AI Model Training & Fine-Tuning Ready**:
+  - Curated JSONL training dataset ([`datasets/highflow_agent_training.jsonl`](datasets/highflow_agent_training.jsonl)) for fine-tuning open-source LLMs (Llama 3, Mistral, Qwen, DeepSeek).
+  - Autonomous AI Sales & Support Agent working recipe ([`packages/sdk/examples/ai-agent.ts`](packages/sdk/examples/ai-agent.ts)).
+  - Engineering training curriculum handbook ([`docs/AI_TRAINING_CURRICULUM.md`](docs/AI_TRAINING_CURRICULUM.md)).
 - **Clean Architecture & Dependency Injection**: Layered separation into Domain, Application, Infrastructure, and Presentation with `tsyringe`.
 - **GoHighLevel v2 API Integration**:
   - Sub-account (Location) OAuth2 authentication & automated token refresh.
   - Contact synchronization, tags, custom fields, and pipeline opportunities.
   - Outbound conversational SMS dispatching.
 - **Resilient Webhook Receiver**:
-  - HMAC-SHA256 signature verification & timestamp validation.
+  - Universal HMAC-SHA256 signature verification & timestamp validation.
   - Idempotency deduplication cache preventing double-processing.
 - **Event Bus, Retry Queue & Dead-Letter Queue (DLQ)**:
-  - Asynchronous background event processor with exponential backoff + jitter.
+  - Continuous background Queue Worker with exponential backoff + jitter and zero-data-loss graceful shutdown.
+  - Resilient Circuit Breakers (`CLOSED`, `OPEN`, `HALF_OPEN`) protecting outbound n8n dispatches.
   - Persistent Dead Letter Queue with manual replay (`POST /api/v1/dlq/:id/retry`) and purge capabilities.
 - **n8n Workflow Gateway**:
   - Event-to-workflow dynamic routing rules with tag filters.
   - Inbound execution callbacks for bi-directional CRM updates.
   - 4 ready-to-import production n8n workflow blueprints (`workflows/`).
+- **Real-Time Telemetry & SSE Stream**:
+  - Real-time Server-Sent Events stream (`/api/v1/events/stream`) with auto-reconnecting stream subscriber.
+  - Live pulse indicator on the React Control Center dashboard.
 - **Security & Authorization**:
   - JWT Authentication with token rotation & API Key scoping.
   - Role-Based Access Control (`ADMIN`, `OPERATOR`, `VIEWER`).
   - Strict input validation using Zod.
   - Helmet headers, CORS policies, rate limiting, and request correlation IDs.
-- **Enterprise Observability**:
+- **Enterprise Observability & Error Sinks**:
   - Structured JSON logging with `pino`.
+  - Built-in `ErrorTracker` supporting external Sentry/webhook DSN sinks.
   - Interactive Swagger / OpenAPI 3.0 UI (`/api/v1/docs`).
-  - Liveness (`/health`) and readiness (`/ready`) probes.
+  - Liveness (`/health`) and deep diagnostics readiness (`/ready`) probes.
 
 ---
 
@@ -58,6 +87,11 @@ highflow-api/
 │   ├── src/                  # Interactive visual tester, DLQ inspector, route monitor
 │   ├── vite.config.ts        # Vite dev server proxy & independent build
 │   └── package.json          # Frontend dependencies & scripts
+├── packages/
+│   └── sdk/                  # Official TypeScript/JavaScript Client SDK (@highflow/sdk)
+│       ├── src/              # Type-safe client, HMAC crypto utils & resource managers
+│       ├── tests/            # 100% test coverage for all client methods
+│       └── package.json      # Dual CJS/ESM zero-dependency package
 ├── workflows/                # Ready-to-import n8n workflow blueprints
 ├── docker-compose.yml        # Multi-container orchestration (backend, n8n, postgres, redis)
 └── package.json              # Root workspace orchestrator
@@ -84,6 +118,24 @@ cp backend/.env.example backend/.env
 # Optional: configure frontend environment (if overriding API URL)
 cp frontend/.env.example frontend/.env
 ```
+
+#### Key Environment Variables
+
+| Variable | Description | Default / Example | Required |
+| :--- | :--- | :--- | :--- |
+| `PORT` | Backend HTTP port | `4000` | No |
+| `NODE_ENV` | Runtime environment (`development`, `test`, `production`) | `development` | Yes |
+| `JWT_SECRET` | HMAC secret for signing access tokens (>= 32 chars) | — | Yes |
+| `JWT_REFRESH_SECRET` | HMAC secret for signing refresh tokens (>= 32 chars) | — | Yes |
+| `API_KEY_SECRET` | Secret key used for signing / verifying API keys | — | Yes |
+| `GHL_CLIENT_ID` | GoHighLevel marketplace app client ID | — | Yes |
+| `GHL_CLIENT_SECRET`| GoHighLevel marketplace app client secret | — | Yes |
+| `GHL_WEBHOOK_SECRET`| GoHighLevel inbound webhook HMAC signing secret | — | Yes |
+| `N8N_BASE_URL` | Base URL of n8n instance | `http://localhost:5678` | Yes |
+| `N8N_WEBHOOK_SECRET`| Inbound webhook HMAC secret for n8n callbacks | — | Yes |
+| `LOG_LEVEL` | Pino structured logger verbosity (`trace`, `debug`, `info`, `warn`, `error`) | `info` | No |
+| `ERROR_TRACKING_DSN`| **Optional**: Sentry, GlitchTip, or webhook URL for automated error aggregation and alerting. `AppLogger.error()` calls forward exceptions here. Safe no-op if unset. | `https://sentry.io/api/...` | No |
+
 
 ### 3. Seed Demo Data (Instant Live Dashboard)
 
@@ -119,21 +171,73 @@ npm run dev:frontend
 ### 5. Build for Production
 
 ```bash
-# Build both backend & frontend
+# Build SDK, backend, and frontend
 npm run build
 
 # Or build individually
+npm run build:sdk
 npm run build:backend
 npm run build:frontend
 ```
 
-### 6. Run with Docker Compose
+---
+
+## 💻 TypeScript Client SDK (`@highflow/sdk`)
+
+HighFlow includes an official zero-dependency TypeScript & JavaScript Client SDK located at `packages/sdk`:
 
 ```bash
-docker-compose up -d
+npm install @highflow/sdk
 ```
 
-Starts HighFlow API (`:4000`), n8n (`:5678`), PostgreSQL (`:5432`), and Redis (`:6379`).
+```typescript
+import { HighFlowClient, verifyWebhookSignature } from '@highflow/sdk';
+
+// Initialize with an API key
+const client = new HighFlowClient({
+  baseUrl: 'http://localhost:4000/api/v1',
+  apiKey: process.env.HIGHFLOW_API_KEY,
+});
+
+// 1. Sync contact to GoHighLevel CRM
+await client.ghl.contacts.sync({
+  locationId: 'loc_dental_clinic_1',
+  email: 'alex@example.com',
+  firstName: 'Alex',
+  tags: ['meta-ad-lead', 'high-intent'],
+});
+
+// 2. Dispatch inbound webhook with automated HMAC signature
+await client.webhooks.send(
+  { type: 'ContactCreated', locationId: 'loc_dental_clinic_1' },
+  { secret: process.env.GHL_WEBHOOK_SECRET },
+);
+
+// 3. Inspect & retry Dead Letter Queue (DLQ) events
+const dlqStats = await client.dlq.getStats();
+console.log(`DLQ Depth: ${dlqStats.totalDlqEvents}`);
+
+// 4. Subscribe to real-time event telemetry stream (SSE)
+const unsubscribe = client.events.subscribe({
+  onEvent: (event) => console.log('Live Telemetry Event:', event),
+});
+```
+
+*For complete SDK documentation, refer to [`packages/sdk/README.md`](packages/sdk/README.md).*
+
+### 6. Turnkey Cloud Deployment (Render, Railway, Docker)
+
+HighFlow is 100% turnkey deployment-ready for immediate buyer testing and production hosting:
+
+- **1-Click Render Deployment**: Automatically deploys the Backend API and Control Center Dashboard using [`render.yaml`](render.yaml).
+- **1-Click Railway Deployment**: Provision containers in seconds using [`railway.json`](railway.json).
+- **1-Command Docker Compose**:
+  ```bash
+  docker-compose up -d
+  ```
+  Starts HighFlow API (`:4000`), Control Center (`:3000`), n8n (`:5678`), PostgreSQL (`:5432`), and Redis (`:6379`) with automated healthchecks.
+
+*For complete cloud setup instructions, environment variables, and verification smoke tests, read the [`docs/DEPLOYMENT_GUIDE.md`](docs/DEPLOYMENT_GUIDE.md).*
 
 ---
 

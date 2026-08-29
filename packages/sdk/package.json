@@ -1,0 +1,49 @@
+{
+  "name": "@highflow/sdk",
+  "version": "1.0.0",
+  "description": "Official TypeScript & JavaScript Client SDK for HighFlow API (GoHighLevel + n8n Automation Engine)",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && tsc -p tsconfig.esm.json",
+    "test": "jest --runInBand",
+    "test:coverage": "jest --coverage --runInBand",
+    "lint": "eslint src/**/*.ts tests/**/*.ts",
+    "clean": "rimraf dist"
+  },
+  "keywords": [
+    "highflow",
+    "gohighlevel",
+    "ghl",
+    "n8n",
+    "automation",
+    "webhooks",
+    "sdk",
+    "crm",
+    "dlq",
+    "typescript"
+  ],
+  "author": "HighFlow Engineering",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/jest": "^29.5.14",
+    "@types/node": "^22.10.2",
+    "jest": "^29.7.0",
+    "rimraf": "^6.0.1",
+    "ts-jest": "^29.2.5",
+    "typescript": "^5.7.2"
+  }
+}

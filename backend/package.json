@@ -8,6 +8,7 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "test": "jest --runInBand --forceExit",
+    "test:e2e": "jest --testPathPattern=tests/e2e --runInBand --forceExit",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage --runInBand --forceExit",
     "lint": "eslint src/**/*.ts tests/**/*.ts",

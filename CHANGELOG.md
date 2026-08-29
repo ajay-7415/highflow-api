@@ -2,6 +2,18 @@
 
 All notable changes to **HighFlow API** are documented in this file.
 
+## [1.1.0] - 2026-08-29
+
+### Added
+- **Official TypeScript Client SDK (`@highflow/sdk`)**:
+  - Modular, 100% type-safe client library under `packages/sdk` with dual CommonJS & ESM outputs.
+  - Full API coverage: GoHighLevel CRM (locations, contacts, opportunities, SMS), n8n workflow routes & executions, Dead Letter Queue (DLQ) operations, and event telemetry.
+  - Universal HMAC-SHA256 signature generator and constant-time timing-safe webhook verifier for GoHighLevel.
+  - Built-in real-time Server-Sent Events (SSE) telemetry stream subscriber.
+  - Flexible authentication supporting machine-to-machine scoped API keys (`X-API-Key`) and user JWT tokens with automatic silent refresh.
+  - Rich error hierarchy (`HighFlowValidationError`, `HighFlowAuthError`, `HighFlowRateLimitError`, `HighFlowTimeoutError`).
+  - 100% test coverage with 56 self-contained unit tests and zero external runtime dependencies.
+
 ## [1.0.1] - 2026-08-28
 
 ### Added

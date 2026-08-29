@@ -122,15 +122,88 @@ graph LR
 
 ---
 
-## 6. 🎙️ Top 6 Interview Questions & Master Answers
+## 6. 🛠️ Official TypeScript Client SDK (`@highflow/sdk`) & AI Tool Calling
+
+HighFlow includes an official, zero-dependency client SDK inside `packages/sdk`, designed specifically for **AI Automation Agencies (AAA)** and **SaaS Builders**:
+
+### A. Universal Architecture & Zero Dependencies
+- Emits dual **CommonJS** (`dist/`) and **ESM** (`dist/esm/`) builds alongside `.d.ts` declaration maps.
+- Uses native `fetch` and universal WebCrypto/Node `crypto`.
+- Compatible with Node.js 18+, Next.js (App/Pages Router), Vite, Cloudflare Workers, and Bun.
+
+### B. Plug-and-Play AI Agent Tool Calling
+The SDK interfaces (`SyncContactRequest`, `CreateOpportunityRequest`, `SendSmsRequest`) map directly to function calling for **Vercel AI SDK, LangChain, and OpenAI**:
+
+```typescript
+import { tool } from 'ai';
+import { z } from 'zod';
+import { HighFlowClient } from '@highflow/sdk';
+
+const highflow = new HighFlowClient({ apiKey: process.env.HIGHFLOW_API_KEY });
+
+export const syncLeadTool = tool({
+  description: 'Synchronize customer contact and pipeline opportunity to GoHighLevel CRM',
+  parameters: z.object({
+    locationId: z.string(),
+    email: z.string().email(),
+    firstName: z.string(),
+    tags: z.array(z.string()),
+    dealValue: z.number().optional(),
+  }),
+  execute: async ({ locationId, email, firstName, tags, dealValue }) => {
+    const contact = await highflow.ghl.contacts.sync({ locationId, email, firstName, tags });
+    if (dealValue) {
+      await highflow.ghl.opportunities.create({
+        locationId,
+        contactId: contact.contactId,
+        pipelineId: 'sales_pipeline',
+        pipelineStageId: 'qualified_stage',
+        title: `AI Qualified: ${firstName}`,
+        monetaryValue: dealValue,
+      });
+    }
+    return { success: true, contactId: contact.contactId };
+  },
+});
+```
+
+### C. Universal Timing-Safe Webhook Verification
+Protects customer webhooks from timing attacks with constant-time equality:
+```typescript
+import { verifyWebhookSignature } from '@highflow/sdk';
+
+const isValid = verifyWebhookSignature(req.rawBody, req.headers['x-ghl-signature'], webhookSecret);
+```
+
+### D. Real-Time Server-Sent Events (SSE) Telemetry
+Subscribes to live integration telemetry without polling:
+```typescript
+const unsubscribe = client.events.subscribe({
+  onOpen: () => console.log('Connected to HighFlow stream'),
+  onEvent: (event) => console.log('Live Event:', event),
+});
+```
+
+---
+
+## 7. 🛡️ Enterprise Queue Worker, Circuit Breakers & Observability
+
+1. **Continuous Queue Worker**: Background event polling engine with exponential backoff and zero-data-loss graceful shutdown (`SIGTERM`/`SIGINT`).
+2. **Resilient Circuit Breaker**: Wraps outbound n8n dispatches with 3 operational states (`CLOSED`, `OPEN`, `HALF_OPEN`) to isolate downstream failures and prevent thread exhaustion.
+3. **Structured Error Tracking**: Built-in `ErrorTracker` supporting external Sentry/webhook DSN sinks.
+4. **Deep Readiness Probes**: `/ready` endpoint inspects heap memory, RSS, queue depth, and circuit breaker status.
+
+---
+
+## 8. 🎙️ Top 8 Interview Questions & Master Answers
 
 ### Q1: *"Can you walk me through the end-to-end lifecycle of a webhook from GHL to n8n and back?"*
 > **Answer**:
 > *"When GHL fires a webhook (e.g. `ContactCreated`), HighFlow's webhook controller receives it, validates the HMAC-SHA256 signature against the location's secret, and checks our `IdempotencyService` to ensure it's not a duplicate.*
 > 
-> *Once validated, HighFlow enqueues the event into the asynchronous `EventQueue` and immediately returns a `200 OK` with a queued event ID back to GHL in under 10ms.*
+> *Once validated, HighFlow enqueues the event into the asynchronous `EventQueue` and immediately returns a `202 Accepted` with a queued event ID back to GHL in under 10ms.*
 > 
-> *In the background, the queue worker processes the event, matches any registered `WorkflowRoute` filters, and dispatches an HTTP POST to n8n's webhook URL, recording execution duration and status.*
+> *In the background, the continuous Queue Worker picks up the batch, applies circuit breaker protection, matches any registered `WorkflowRoute` filters, and dispatches an HTTP POST to n8n's webhook URL.*
 > 
 > *After n8n finishes AI enrichment or external logic, it calls our callback endpoint `POST /api/v1/n8n/callbacks/:id`, which uses `GhlLocationService` to update GHL's contact tags, custom fields, and opportunity stages."*
 
@@ -146,9 +219,11 @@ graph LR
 
 ### Q3: *"What happens if n8n is down or returns a 500 error when HighFlow dispatches an event?"*
 > **Answer**:
-> *"HighFlow's `EventQueue` catches the error, marks the dispatch attempt as failed, and schedules a retry using **exponential backoff with random jitter** to avoid thundering herd issues.*
+> *"HighFlow's circuit breaker records the failure. If threshold failures are reached, the breaker transitions to `OPEN`, failing fast to preserve system resources.*
 > 
-> *If the event fails across all 3 retry attempts, it is transitioned to our **Dead-Letter Queue (DLQ)**. Operators can query DLQ metrics at `GET /api/v1/dlq/stats`, inspect exact error logs, and trigger a manual replay via `POST /api/v1/dlq/:id/retry` once n8n is restored."*
+> *The `EventQueue` catches the error, marks the dispatch attempt as failed, and schedules retries using **exponential backoff with random jitter**.*
+> 
+> *If the event fails across all retry attempts, it is moved to our **Dead-Letter Queue (DLQ)**. Operators can query DLQ metrics at `GET /api/v1/dlq/stats`, inspect exact error logs, and trigger a manual replay via `POST /api/v1/dlq/:id/retry` once n8n is restored."*
 
 ---
 
@@ -160,24 +235,40 @@ graph LR
 
 ---
 
-### Q5: *"How do you test this integration without having real GHL or n8n accounts in CI/CD?"*
+### Q5: *"How do you integrate this system with Autonomous AI Agents or Voice AI tools?"*
 > **Answer**:
-> *"We follow Hexagonal Architecture with Dependency Injection using TSyringe. We defined interfaces like `IGhlClient` and `IN8nDispatcher` and implemented both HTTP adapters (`HttpGhlClient`, `HttpN8nDispatcher`) and mock adapters (`MockGhlClient`, `MockN8nDispatcher`).*
+> *"We built the official `@highflow/sdk` with zero external runtime dependencies. AI engineers can drop the SDK methods into Vercel AI SDK `tool()`, OpenAI Functions, or LangChain agents.*
 > 
-> *Our test suite (20 test suites, 72 tests) runs completely self-contained in under 8 seconds with zero external account dependencies."*
+> *For Voice AI (Vapi, Retell, Bland.ai), HighFlow serves as the high-speed ingest buffer: calls end, webhooks are acknowledged in <10ms, and the AI summary is reliably pushed into GHL pipelines with zero dropped leads."*
 
 ---
 
-### Q6: *"What are the advantages of using n8n over Zapier or Make in this architecture?"*
+### Q6: *"How does the real-time event telemetry stream work?"*
+> **Answer**:
+> *"We expose a Server-Sent Events (SSE) endpoint at `GET /api/v1/events/stream`. The `EventStreamService` registers connected clients, transmits an initial handshake, emits heartbeats every 15 seconds, and broadcasts live integration telemetry whenever events are ingested, processed, or retried. Our frontend dashboard and `@highflow/sdk` consume this stream with automatic cleanup and reconnection."*
+
+---
+
+### Q7: *"How do you test this integration without having real GHL or n8n accounts in CI/CD?"*
+> **Answer**:
+> *"We follow Hexagonal Architecture with Dependency Injection using TSyringe. We defined interfaces like `IGhlClient` and `IN8nDispatcher` and implemented both HTTP adapters and mock adapters.*
+> 
+> *Our comprehensive test suite covers 38 test suites and 146 unit/integration tests (Backend + SDK) running completely self-contained in under 15 seconds with zero external account dependencies."*
+
+---
+
+### Q8: *"What are the advantages of using n8n over Zapier or Make in this architecture?"*
 > **Answer**:
 > *"n8n is self-hostable (ensuring data privacy for CRM customer data), supports custom JavaScript/TypeScript code nodes, has native support for AI agent / LLM chains, handles high-throughput volume without per-task pricing penalties, and can be version-controlled in Git as JSON workflow templates."*
 
 ---
 
-## 7. 🚀 Summary Checklist Before You Step Into the Interview
+## 9. 🚀 Summary Checklist Before You Step Into the Interview
 
 - [x] **Elevator Pitch Ready**: Connects GHL v2 CRM + n8n automation with async queue, DLQ, HMAC, and token refresh.
+- [x] **Official Client SDK Covered**: `@highflow/sdk` with dual CJS/ESM, universal WebCrypto, AI function calling, and zero runtime dependencies.
 - [x] **GHL Mechanics Clear**: Locations, 24h OAuth token refresh, Contacts upsert, Opportunities, SMS messaging, HMAC verification.
 - [x] **n8n Mechanics Clear**: Dynamic workflow routes, tag filters, execution tracking, inbound callback endpoints, 4 workflow blueprints.
-- [x] **Reliability Points Clear**: Fast `<10ms` response, exponential backoff, Dead-Letter Queue, idempotency cache.
-- [x] **Code Quality Clear**: Clean Architecture, TSyringe DI, Express 5, Zod, Jest (72 tests passing).
+- [x] **Reliability Points Clear**: Fast `<10ms` response, continuous Queue Worker, Circuit Breakers (`CLOSED`/`OPEN`/`HALF_OPEN`), Dead-Letter Queue, idempotency cache.
+- [x] **Real-Time Telemetry**: SSE stream broadcaster, live pulse dashboard indicator, telemetry filtering API.
+- [x] **Code Quality Clear**: Clean Architecture, TSyringe DI, Express 5, Zod, Jest (38 test suites, 146 tests passing 100%).

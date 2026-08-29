@@ -1,7 +1,9 @@
 version: '3.8'
 
 services:
-  # HighFlow API Application
+  # ==========================================================
+  # HighFlow API — Backend Middleware & REST Engine
+  # ==========================================================
   api:
     build:
       context: ./backend
@@ -20,14 +22,25 @@ services:
       - JWT_REFRESH_SECRET=super_secret_refresh_jwt_key_change_in_production!
       - N8N_BASE_URL=http://n8n:5678
       - N8N_WEBHOOK_URL=http://n8n:5678/webhook
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:4000/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
     depends_on:
-      - postgres
-      - redis
-      - n8n
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      n8n:
+        condition: service_started
     networks:
       - highflow-net
 
-  # HighFlow Control Center Dashboard (Frontend)
+  # ==========================================================
+  # HighFlow Control Center — Interactive Dashboard (Frontend)
+  # ==========================================================
   frontend:
     build:
       context: ./frontend
@@ -37,11 +50,14 @@ services:
     ports:
       - '3000:80'
     depends_on:
-      - api
+      api:
+        condition: service_healthy
     networks:
       - highflow-net
 
+  # ==========================================================
   # n8n Workflow Automation Engine
+  # ==========================================================
   n8n:
     image: docker.n8n.io/n8nio/n8n:latest
     container_name: highflow-n8n
@@ -60,7 +76,9 @@ services:
     networks:
       - highflow-net
 
+  # ==========================================================
   # PostgreSQL Database
+  # ==========================================================
   postgres:
     image: postgres:16-alpine
     container_name: highflow-postgres
@@ -71,18 +89,30 @@ services:
       POSTGRES_DB: highflow_db
     ports:
       - '5432:5432'
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U highflow_user -d highflow_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     volumes:
       - pg_data:/var/lib/postgresql/data
     networks:
       - highflow-net
 
+  # ==========================================================
   # Redis In-Memory Store & Cache
+  # ==========================================================
   redis:
     image: redis:7-alpine
     container_name: highflow-redis
     restart: unless-stopped
     ports:
       - '6379:6379'
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     volumes:
       - redis_data:/data
     networks:

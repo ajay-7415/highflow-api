@@ -5,17 +5,22 @@
   "private": true,
   "workspaces": [
     "backend",
-    "frontend"
+    "frontend",
+    "packages/sdk"
   ],
   "scripts": {
     "dev": "concurrently -n \"BACKEND,FRONTEND\" -c \"blue,magenta\" \"npm run dev:backend\" \"npm run dev:frontend\"",
     "dev:backend": "npm --prefix backend run dev",
     "dev:frontend": "npm --prefix frontend run dev",
-    "build": "npm --prefix backend run build && npm --prefix frontend run build",
+    "build": "npm --prefix packages/sdk run build && npm --prefix backend run build && npm --prefix frontend run build",
     "build:backend": "npm --prefix backend run build",
     "build:frontend": "npm --prefix frontend run build",
+    "build:sdk": "npm --prefix packages/sdk run build",
     "start": "npm --prefix backend run start",
-    "test": "npm --prefix backend test",
+    "test": "npm --prefix backend test && npm --prefix packages/sdk test",
+    "test:backend": "npm --prefix backend test",
+    "test:sdk": "npm --prefix packages/sdk test",
+    "test:e2e": "npm --prefix backend run test:e2e",
     "test:coverage": "npm --prefix backend run test:coverage",
     "lint": "npm --prefix backend run lint && npm --prefix frontend run lint",
     "format": "npm --prefix backend run format",

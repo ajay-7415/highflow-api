@@ -1,8 +1,10 @@
 import { ErrorTracker } from '../../../src/shared/error-tracking';
+import { AppLogger } from '../../../src/shared/logger/logger';
 
 describe('ErrorTracker (Unit)', () => {
   afterEach(() => {
     ErrorTracker.setDsn(null);
+    jest.restoreAllMocks();
   });
 
   it('should be a no-op and return null when DSN is absent', async () => {
@@ -55,5 +57,23 @@ describe('ErrorTracker (Unit)', () => {
     } finally {
       global.fetch = originalFetch;
     }
+  });
+
+  it('should forward AppLogger.error calls to ErrorTracker.captureException', async () => {
+    const captureSpy = jest.spyOn(ErrorTracker, 'captureException').mockResolvedValue(null);
+    const testError = new Error('Unhandled exception in webhook handler');
+    const context = { requestId: 'req_xyz', locationId: 'loc_123' };
+
+    AppLogger.error('Webhook processing failed', testError, context);
+
+    expect(captureSpy).toHaveBeenCalledWith(testError, context);
+  });
+
+  it('should not invoke ErrorTracker.captureException if no error is passed to AppLogger.error', async () => {
+    const captureSpy = jest.spyOn(ErrorTracker, 'captureException').mockResolvedValue(null);
+
+    AppLogger.error('Message only without error instance');
+
+    expect(captureSpy).not.toHaveBeenCalled();
   });
 });

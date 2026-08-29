@@ -1,5 +1,6 @@
 import pino from 'pino';
 import { envConfig } from '../../config/env.config';
+import { ErrorTracker } from '../error-tracking';
 
 const isProduction = envConfig.NODE_ENV === 'production';
 
@@ -46,9 +47,7 @@ export class AppLogger {
 
     // Forward to ErrorTracker sink asynchronously
     if (error) {
-      import('../error-tracking').then(({ ErrorTracker }) => {
-        ErrorTracker.captureException(error, context).catch(() => {});
-      }).catch(() => {});
+      ErrorTracker.captureException(error, context).catch(() => {});
     }
   }
 
