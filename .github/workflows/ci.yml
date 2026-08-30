@@ -38,6 +38,9 @@ jobs:
       - name: 🔍 Run Linter (ESLint & Code Standards)
         run: npm run lint
 
+      - name: 📦 Build SDK (TypeScript Package)
+        run: npm --prefix packages/sdk run build
+
       - name: 🏗️ Build Backend (TypeScript Compiler)
         run: npm --prefix backend run build
 

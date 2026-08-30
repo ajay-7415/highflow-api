@@ -1,6 +1,6 @@
 import http from 'http';
 import { createApp } from '../../src/app';
-import { HighFlowClient } from '../../../packages/sdk/dist';
+import { HighFlowClient } from '../../../packages/sdk/src';
 import { container } from '../../src/config/container';
 import { InMemoryEventRepository } from '../../src/infrastructure/repositories/in-memory-event.repository';
 import { InMemoryGhlLocationRepository } from '../../src/infrastructure/repositories/in-memory-ghl-location.repository';
@@ -81,7 +81,7 @@ describe('@highflow/sdk Live Server Integration (E2E)', () => {
 
     const keysList = await client.apiKeys.list();
     expect(keysList.length).toBeGreaterThanOrEqual(1);
-    expect(keysList.some((k) => k.name === 'AI Agent Backend')).toBe(true);
+    expect(keysList.some((k: { name: string }) => k.name === 'AI Agent Backend')).toBe(true);
   });
 
   it('SDK E2E: should connect GHL location via SDK', async () => {
