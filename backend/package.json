@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
+    "typecheck": "tsc -p tsconfig.typecheck.json",
     "start": "node dist/server.js",
     "test": "jest --runInBand --forceExit",
     "test:e2e": "jest --testPathPattern=tests/e2e --runInBand --forceExit",
@@ -53,5 +54,6 @@
     "ts-jest": "^29.2.5",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2"
-  }
+  },
+  "license": "MIT"
 }
