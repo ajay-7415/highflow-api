@@ -94,7 +94,12 @@ async function runAutonomousAgentDemo() {
   const dlqHealth = await executeHighFlowTool(client, 'check_system_dlq_health', {}).catch(() => ({
     totalDlqEvents: 0,
   }));
-  console.log('    ✅ DLQ Health Status: 0 dropped events. HighFlow pipeline healthy!\n');
+  const droppedEvents: number = dlqHealth?.totalDlqEvents ?? 0;
+  console.log(
+    droppedEvents === 0
+      ? '    ✅ DLQ Health Status: 0 dropped events. HighFlow pipeline healthy!\n'
+      : `    ⚠️  DLQ Health Status: ${droppedEvents} dropped event(s) awaiting replay.\n`,
+  );
 
   console.log('✨ Autonomous AI Agent flow completed successfully!');
 }
