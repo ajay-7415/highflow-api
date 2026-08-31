@@ -46,20 +46,20 @@ jobs:
       - name: 🔗 Verify Every Lockfile Matches Its Manifest
         run: npm run check:lockfiles
 
-      - name: 🔎 Type-check Backend, Frontend & SDK (tsc --noEmit)
-        run: npm run typecheck
+      - name: Run TypeScript Typecheck
+        run: npm --prefix backend run typecheck && npm --prefix frontend run typecheck && npm --prefix packages/sdk run typecheck
 
-      - name: 🔍 Lint Backend, Frontend & SDK
-        run: npm run lint
+      - name: Run Linter
+        run: npm --prefix packages/sdk run lint && npm --prefix backend run lint && npm --prefix frontend run lint
 
-      - name: 🏗️ Build SDK, Backend & Frontend
+      - name: Build SDK, Backend & Frontend
         run: npm run build
 
       # No `env:` block: the suite is hermetic by design. It supplies its own
       # configuration (backend/tests/setup.ts) and a network guard rejects every
       # non-loopback request, so no secrets or accounts are required here or on
       # a developer's machine. Adding credentials would hide a regression.
-      - name: 🚀 Run Full Test Suite (the documented `npm test`)
+      - name: Run Full Test Suite
         run: npm test
 
       - name: 📊 Re-run With Coverage Thresholds Enforced
