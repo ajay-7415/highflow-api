@@ -6,7 +6,9 @@
   <img src="https://img.shields.io/badge/React-19.x-blue.svg" alt="React 19" />
   <img src="https://img.shields.io/badge/TypeScript-5.7-blue.svg" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Architecture-Clean%20%2F%20Hexagonal-orange.svg" alt="Architecture" />
-  <img src="https://img.shields.io/badge/Test%20Coverage-100%25%20Passing-brightgreen.svg" alt="Coverage" />
+  <img src="https://img.shields.io/badge/Tests-192%20passing-brightgreen.svg" alt="Tests" />
+  <img src="https://img.shields.io/badge/Coverage-90%25%20statements-brightgreen.svg" alt="Coverage" />
+  <img src="https://img.shields.io/badge/Tests-offline%20%7C%20no%20credentials-informational.svg" alt="Offline tests" />
   <img src="https://img.shields.io/badge/Deploy-Render%20%7C%20Railway%20%7C%20Docker-blueviolet.svg" alt="Deploy" />
   <img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License" />
 </p>
@@ -26,7 +28,9 @@ HighFlow API is a production-grade, enterprise-ready Backend Integration & Workf
 
 HighFlow API is a production-grade webhook middleware and automation engine connecting GoHighLevel CRM with n8n workflows. It solves the critical enterprise challenges of zero data loss, HMAC security verification, deduplication of webhook retries, and dead-letter queue recovery with exponential backoff.
 
-Production-grade GoHighLevel + n8n webhook middleware in TypeScript, with SQLite/Postgres persistence, real-time SSE streaming, Circuit Breaker resilience, 
+Built in TypeScript on a clean/hexagonal architecture: real-time SSE event streaming, circuit-breaker resilience around every outbound call, HMAC verification on both webhook directions, and a retry/dead-letter queue with exponential backoff.
+
+**A note on persistence.** State lives in memory. Each repository in `backend/src/infrastructure/repositories` is an in-memory adapter implementing a port declared in `backend/src/domain/repositories`, so the service boots, tests and demos with zero infrastructure — and does not survive a restart. Moving to Postgres, SQLite or DynamoDB means writing one adapter per port and swapping the bindings in `backend/src/config/container.ts`; nothing above the port layer changes. The Postgres container in `docker-compose.yml` backs n8n today and is the natural target for that adapter.
 
 ---
 
@@ -90,10 +94,10 @@ highflow-api/
 ├── packages/
 │   └── sdk/                  # Official TypeScript/JavaScript Client SDK (@highflow/sdk)
 │       ├── src/              # Type-safe client, HMAC crypto utils & resource managers
-│       ├── tests/            # 100% test coverage for all client methods
+│       ├── tests/            # 69 tests covering every client method
 │       └── package.json      # Dual CJS/ESM zero-dependency package
 ├── workflows/                # Ready-to-import n8n workflow blueprints
-├── docker-compose.yml        # Multi-container orchestration (backend, n8n, postgres, redis)
+├── docker-compose.yml        # Multi-container orchestration (api, dashboard, n8n, postgres)
 └── package.json              # Root workspace orchestrator
 ```
 
@@ -103,41 +107,91 @@ highflow-api/
 
 ### 1. Install Dependencies
 
-Install all root, backend, and frontend workspace dependencies in one step:
+Requires **Node.js 20 or 22** and npm 10+. One command installs the root,
+backend, frontend and SDK workspaces:
 
 ```bash
-npm install
+npm ci
 ```
 
-### 2. Configure Environment
+Use `npm ci` rather than `npm install` for a reproducible install from the
+committed lockfile. `npm install` works too, and is what you want when you are
+deliberately changing a dependency.
+
+### 2. Verify the Clone (no configuration required)
+
+Before touching any config, confirm the checkout is sound. This runs the same
+gates as CI — environment-doc and lockfile checks, type-checking, linting, the
+production build, and the full test suite:
 
 ```bash
-# Configure backend environment
+npm run verify
+```
+
+It needs no `.env` file, no GoHighLevel or n8n account, no credentials and no
+network access. If it passes, everything in this README works on your machine.
+
+### 3. Configure Environment
+
+Only needed to *run* the services — the test suite never reads these files.
+
+```bash
+# The API server. This is the file the backend actually loads: it reads .env
+# relative to its own working directory, so a file at the repo root will not
+# configure it.
 cp backend/.env.example backend/.env
 
-# Optional: configure frontend environment (if overriding API URL)
+# Optional: the dashboard, only if you are overriding the API URL. Local
+# development works unconfigured — vite.config.ts proxies to localhost:4000.
 cp frontend/.env.example frontend/.env
+
+# Optional: only for the runnable demos in packages/sdk/examples/.
+cp packages/sdk/.env.example packages/sdk/.env
 ```
+
+Every variable is catalogued in [`.env.example`](.env.example) at the repository
+root, each marked `[required]` or `[optional]` with its default. `npm run check:env`
+fails the build if a variable is read by the source but missing from an example
+file, or documented but no longer read — so these files cannot drift.
 
 #### Key Environment Variables
 
-| Variable | Description | Default / Example | Required |
-| :--- | :--- | :--- | :--- |
-| `PORT` | Backend HTTP port | `4000` | No |
-| `NODE_ENV` | Runtime environment (`development`, `test`, `production`) | `development` | Yes |
-| `JWT_SECRET` | HMAC secret for signing access tokens (>= 32 chars) | — | Yes |
-| `JWT_REFRESH_SECRET` | HMAC secret for signing refresh tokens (>= 32 chars) | — | Yes |
-| `API_KEY_SECRET` | Secret key used for signing / verifying API keys | — | Yes |
-| `GHL_CLIENT_ID` | GoHighLevel marketplace app client ID | — | Yes |
-| `GHL_CLIENT_SECRET`| GoHighLevel marketplace app client secret | — | Yes |
-| `GHL_WEBHOOK_SECRET`| GoHighLevel inbound webhook HMAC signing secret | — | Yes |
-| `N8N_BASE_URL` | Base URL of n8n instance | `http://localhost:5678` | Yes |
-| `N8N_WEBHOOK_SECRET`| Inbound webhook HMAC secret for n8n callbacks | — | Yes |
-| `LOG_LEVEL` | Pino structured logger verbosity (`trace`, `debug`, `info`, `warn`, `error`) | `info` | No |
-| `ERROR_TRACKING_DSN`| **Optional**: Sentry, GlitchTip, or webhook URL for automated error aggregation and alerting. `AppLogger.error()` calls forward exceptions here. Safe no-op if unset. | `https://sentry.io/api/...` | No |
+| Variable | Workspace | Description | Default | Required |
+| :--- | :--- | :--- | :--- | :--- |
+| `PORT` | backend | HTTP port the API listens on | `4000` | No |
+| `NODE_ENV` | backend | `development` | `test` | `production` | `development` | No |
+| `APP_NAME` | backend | Service name reported by `/health` | `highflow-api` | No |
+| `API_PREFIX` | backend | Prefix mounted in front of every route | `/api/v1` | No |
+| `CORS_ORIGINS` | backend | Comma-separated CORS allowlist | localhost origins | No |
+| `JWT_SECRET` | backend | HMAC secret for access tokens (≥ 32 chars) | — | **Yes** |
+| `JWT_REFRESH_SECRET` | backend | HMAC secret for refresh tokens (≥ 32 chars) | — | **Yes** |
+| `JWT_EXPIRES_IN` | backend | Access-token lifetime | `1d` | No |
+| `JWT_REFRESH_EXPIRES_IN` | backend | Refresh-token lifetime | `7d` | No |
+| `API_KEY_SECRET` | backend | Secret used to derive and verify API keys | — | **Yes** |
+| `GHL_CLIENT_ID` | backend | GoHighLevel marketplace app client ID | — | **Yes** |
+| `GHL_CLIENT_SECRET` | backend | GoHighLevel marketplace app client secret | — | **Yes** |
+| `GHL_WEBHOOK_SECRET` | backend | HMAC secret for inbound GHL webhooks | — | **Yes** |
+| `GHL_REDIRECT_URI` | backend | OAuth callback registered on the GHL app | localhost URL | No |
+| `GHL_API_BASE_URL` | backend | GoHighLevel REST API base URL | `https://services.leadconnectorhq.com` | No |
+| `N8N_API_KEY` | backend | API key for dispatching workflow executions | — | **Yes** |
+| `N8N_WEBHOOK_SECRET` | backend | HMAC secret for inbound n8n callbacks | — | **Yes** |
+| `N8N_BASE_URL` | backend | Base URL of the n8n instance | `http://localhost:5678` | No |
+| `N8N_WEBHOOK_URL` | backend | n8n webhook trigger base URL | `http://localhost:5678/webhook` | No |
+| `QUEUE_MAX_RETRIES` | backend | Attempts before an event moves to the DLQ | `5` | No |
+| `QUEUE_BACKOFF_FACTOR_MS` | backend | Base delay for exponential backoff | `1000` | No |
+| `RATE_LIMIT_WINDOW_MS` | backend | Rate-limit window length | `900000` | No |
+| `RATE_LIMIT_MAX_REQUESTS` | backend | Requests allowed per window | `1000` | No |
+| `LOG_LEVEL` | backend | Pino verbosity, through to `silent` | `info` | No |
+| `ERROR_TRACKING_DSN` | backend | Sentry / GlitchTip / webhook DSN. `AppLogger.error()` forwards exceptions here. Blank disables it — a safe no-op. | blank | No |
+| `VITE_API_BASE_URL` | frontend | API base URL inlined into the bundle at build time. Public — never a secret. | `http://localhost:4000/api/v1` | No |
+| `HIGHFLOW_API_URL` | sdk examples | API base URL the `examples/` demos target | `http://localhost:4000/api/v1` | No |
+| `HIGHFLOW_API_KEY` | sdk examples | Machine-to-machine key (`hf_live_…`) for the demos | placeholder | No |
+| `HIGHFLOW_JWT_TOKEN` | sdk examples | JWT for demos exercising user-scoped routes | placeholder | No |
 
+The published `@highflow/sdk` package itself reads no environment variables —
+an application passes credentials to `new HighFlowClient({ ... })` directly.
 
-### 3. Seed Demo Data (Instant Live Dashboard)
+### 4. Seed Demo Data (Instant Live Dashboard)
 
 Populate the system with realistic sample GHL sub-accounts, active n8n routes, and DLQ incidents:
 
@@ -145,7 +199,7 @@ Populate the system with realistic sample GHL sub-accounts, active n8n routes, a
 npm run seed
 ```
 
-### 4. Run Development Servers
+### 5. Run Development Servers
 
 Run both Backend API (`:4000`) and Frontend Dashboard (`:3000`) concurrently:
 
@@ -168,7 +222,7 @@ npm run dev:frontend
 - **Postman API Collection**: [`docs/highflow_postman_collection.json`](docs/highflow_postman_collection.json)
 - **Commercial Monetization Guide**: [`docs/MONETIZATION_GUIDE.md`](docs/MONETIZATION_GUIDE.md)
 
-### 5. Build for Production
+### 6. Build for Production
 
 ```bash
 # Build SDK, backend, and frontend
@@ -225,7 +279,7 @@ const unsubscribe = client.events.subscribe({
 
 *For complete SDK documentation, refer to [`packages/sdk/README.md`](packages/sdk/README.md).*
 
-### 6. Turnkey Cloud Deployment (Render, Railway, Docker)
+### 7. Turnkey Cloud Deployment (Render, Railway, Docker)
 
 HighFlow is 100% turnkey deployment-ready for immediate buyer testing and production hosting:
 
@@ -235,7 +289,8 @@ HighFlow is 100% turnkey deployment-ready for immediate buyer testing and produc
   ```bash
   docker-compose up -d
   ```
-  Starts HighFlow API (`:4000`), Control Center (`:3000`), n8n (`:5678`), PostgreSQL (`:5432`), and Redis (`:6379`) with automated healthchecks.
+  Starts HighFlow API (`:4000`), Control Center (`:3000`), n8n (`:5678`) and PostgreSQL
+  (`:5432`, backing n8n) with healthchecks and ordered startup.
 
 *For complete cloud setup instructions, environment variables, and verification smoke tests, read the [`docs/DEPLOYMENT_GUIDE.md`](docs/DEPLOYMENT_GUIDE.md).*
 
@@ -274,21 +329,96 @@ HighFlow is 100% turnkey deployment-ready for immediate buyer testing and produc
 
 ## 🧪 Testing & Quality Assurance
 
-All tests are 100% self-contained and run without external dependencies or live credentials:
+**192 tests across 43 suites. One command, zero setup:**
 
 ```bash
-# Run all unit and integration test suites
 npm test
-
-# Run tests with code coverage (enforces >= 70% threshold)
-npm run test:coverage
-
-# Run static analysis and linting (ESLint & Oxlint)
-npm run lint
-
-# Run dependency vulnerability audit
-npm audit --audit-level=high
 ```
+
+That is the whole story — no `.env` file, no GoHighLevel or n8n account, no
+credentials, no database, no running server, no internet connection. Clone,
+`npm ci`, `npm test`.
+
+### How that guarantee is enforced
+
+Self-contained test suites are easy to claim and easy to break. Two mechanisms
+keep it true rather than aspirational:
+
+1. **Every integration is behind a port.** `IGhlClient` and `IN8nDispatcher` are
+   interfaces in `backend/src/domain/ports`. The DI container
+   (`backend/src/config/container.ts`) binds them to `MockGhlClient` and
+   `MockN8nDispatcher`. The real HTTP adapters are exercised against a stubbed
+   `fetch`, never a live endpoint.
+2. **A network guard fails any test that escapes.** `backend/tests/setup.ts` wraps
+   `fetch`, `http.request` and `https.request` before a single application module
+   loads. A request to any non-loopback host throws
+   `OfflineNetworkViolationError` naming the URL, instead of hanging until the
+   socket times out. Loopback stays open, because the integration and E2E suites
+   boot a real Express server on `127.0.0.1` and drive it over real HTTP.
+   `backend/tests/unit/shared/network-guard.spec.ts` and
+   `packages/sdk/tests/network-guard.spec.ts` assert the guard itself works.
+
+The same file supplies deterministic configuration, so the suite cannot pick up
+a stray `.env` from a developer's machine and behave differently in CI. The CI
+workflow deliberately passes **no** secrets to the test step — if a test ever
+starts needing one, the build breaks rather than quietly passing.
+
+### What each suite covers
+
+| Suite | Location | Tests | Covers |
+| :--- | :--- | ---: | :--- |
+| Unit | `backend/tests/unit` | 18 suites | Services, queue worker, circuit breaker, HMAC utilities, middleware, SSE streaming |
+| Integration | `backend/tests/integration` | 9 suites | Every REST route end-to-end through a real Express app via supertest |
+| End-to-end | `backend/tests/e2e` | 2 suites | The full 10-step agency pipeline, plus `@highflow/sdk` driving a live local server over HTTP |
+| SDK | `packages/sdk/tests` | 14 suites | Every client method, error mapping, retry and crypto helper |
+
+### The full command set
+
+```bash
+npm test                 # all 192 tests, backend + SDK          (~30s)
+npm run test:ci          # the same suites, coverage thresholds enforced
+npm run test:backend     # backend only
+npm run test:sdk         # SDK only
+npm run test:e2e         # end-to-end pipeline only
+npm run test:coverage    # backend coverage report
+
+npm run typecheck        # tsc --noEmit across backend, frontend and SDK
+npm run lint             # ESLint (backend, SDK) + Oxlint (frontend)
+npm run check:env        # every env var read by the source is documented
+npm run check:lockfiles  # every lockfile matches its package.json
+npm run check            # both checks above
+
+npm run verify           # everything: check + typecheck + lint + build + test
+```
+
+`npm run verify` runs the same gates as CI, in the same order; CI then adds
+`npm run test:ci` to enforce coverage thresholds, which you can also run locally.
+Nothing in the pipeline is unavailable on your machine, so a green `verify` is a
+reliable predictor of a green build.
+
+### Coverage
+
+Thresholds are enforced by `npm run test:ci` and fail the build when breached.
+Current measured coverage:
+
+| Package | Statements | Branches | Functions | Lines | Threshold |
+| :--- | ---: | ---: | ---: | ---: | :--- |
+| Backend | 89.6% | 65.2% | 83.8% | 90.0% | 70% stmts / 50% branches |
+| SDK | 90.1% | 74.2% | 92.6% | 90.8% | 70% across the board |
+
+### Continuous integration
+
+Every push and pull request runs [`.github/workflows/ci.yml`](.github/workflows/ci.yml):
+
+- **Verify** — on Node 20 and 22: `npm ci`, env-doc check, lockfile check,
+  typecheck, lint, build, `npm test`, then coverage thresholds.
+- **Audit** — `npm audit --audit-level=high` run separately against the root and
+  each of the three workspace lockfiles, so no workspace hides a vulnerability
+  behind the hoisted tree.
+- **SDK standalone** — installs, type-checks, builds and tests `@highflow/sdk`
+  outside the monorepo from its own lockfile, exactly as a consumer would.
+- **Docker** — builds both production images, which doubles as proof that the
+  backend and frontend lockfiles work in isolation.
 
 ---
 

@@ -2,6 +2,59 @@
 
 All notable changes to **HighFlow API** are documented in this file.
 
+## [Unreleased]
+
+### Added
+- **Enforced offline test suite**: `backend/tests/setup.ts` and `packages/sdk/tests/setup.ts`
+  install a network guard that throws `OfflineNetworkViolationError` on any request to a
+  non-loopback host, and supply deterministic configuration before any module loads. The
+  suite now provably runs with no `.env`, credentials, accounts or network access.
+  Dedicated specs assert the guard itself works.
+- **Explicit type-checking**: `npm run typecheck` across backend, frontend and SDK via
+  `tsc --noEmit`, covering test files that the build configs exclude. Runs in CI before
+  the build. Added `tsconfig.typecheck.json` to the backend and SDK.
+- **`npm run check:env`**: fails the build when a variable read by the source is missing
+  from the matching `.env.example`, or documented but no longer read.
+- **`npm run check:lockfiles`**: verifies all four lockfiles still agree with their
+  `package.json`.
+- **`npm run verify`**: the single command CI runs — checks, typecheck, lint, build, tests.
+- **Standalone lockfile for `packages/sdk`**, plus a CI job that installs, type-checks,
+  builds and tests the SDK outside the monorepo exactly as a consumer would.
+- **ESLint configuration for `packages/sdk`**, whose `lint` script previously could not run.
+- **`LICENSE` files** at the repository root and in `packages/sdk`. Both were declared MIT
+  in `package.json` and the README, but no license text was committed.
+- **Pull request template** and a rewritten `CONTRIBUTING.md` covering commit size,
+  shipping tests alongside features, and the offline-test requirement.
+- **`packages/sdk/.env.example`** documenting the SDK example scripts’ variables.
+
+### Changed
+- **CI now runs the documented commands.** Added env-doc, lockfile, and typecheck gates;
+  the test step runs `npm test` (the command in the README) before enforcing coverage.
+  The test step deliberately passes no secrets, so a test that starts needing one fails
+  the build instead of passing quietly.
+- **Dependabot covers every manifest**: added `/packages/sdk` and Docker base images to the
+  existing root, backend, frontend and GitHub Actions entries, and grouped minor/patch
+  updates to keep pull request volume reviewable.
+- **`npm audit` runs per workspace.** npm resolves a nested workspace to the monorepo root,
+  so each workspace is now audited from a copy taken outside the tree.
+- **Environment documentation rewritten.** Every variable is marked `[required]` or
+  `[optional]` with its default. Added the four that were undocumented
+  (`ERROR_TRACKING_DSN`, `HIGHFLOW_API_URL`, `HIGHFLOW_API_KEY`, `HIGHFLOW_JWT_TOKEN`).
+
+### Fixed
+- **README claimed SQLite/Postgres persistence that does not exist.** The API holds state in
+  memory behind repository ports; the README now says so and describes what swapping in a
+  durable adapter involves. The sentence was also truncated mid-clause.
+- **`docker-compose.yml` started services nothing used.** The API waited on healthy
+  PostgreSQL and Redis containers it never connected to. Redis is removed, PostgreSQL now
+  genuinely backs n8n (`DB_TYPE=postgresdb`), and the API depends only on n8n.
+- **Phantom configuration removed**: `QUEUE_DLQ_RETENTION_DAYS` was documented but read
+  nowhere, and `PORT` in `frontend/.env.example` was ignored (`vite.config.ts` fixes 3000).
+- **`packages/sdk/examples/ai-agent.ts`** fetched DLQ health and then printed a hardcoded
+  “0 dropped events” regardless of the result. Caught by the new typecheck.
+- **dotenv startup banner** suppressed (`quiet: true`), which was printing on every boot
+  and inside test output.
+
 ## [1.1.0] - 2026-08-29
 
 ### Added

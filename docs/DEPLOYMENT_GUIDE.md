@@ -57,7 +57,7 @@ Railway offers instant, developer-friendly serverless container hosting. The inc
 For agencies and enterprises self-hosting on AWS EC2, DigitalOcean Droplets, Hetzner, or local servers, [`docker-compose.yml`](../docker-compose.yml) orchestrates the entire ecosystem:
 
 ```bash
-docker-compose up -d
+docker compose up -d
 ```
 
 ### Services Started:
@@ -67,22 +67,29 @@ docker-compose up -d
 | **Backend API** | `highflow-api` | `4000` | Express REST middleware & Queue Worker | `wget /health` |
 | **Dashboard** | `highflow-frontend` | `3000` | React + Nginx Control Center | Depends on API |
 | **n8n Engine** | `highflow-n8n` | `5678` | Workflow Automation Platform | Port check |
-| **PostgreSQL** | `highflow-postgres` | `5432` | Persistent relational store | `pg_isready` |
-| **Redis** | `highflow-redis` | `6379` | In-memory cache & rate limiter | `redis-cli ping` |
+| **PostgreSQL** | `highflow-postgres` | `5432` | Durable store for n8n workflows and execution history | `pg_isready` |
+
+> **The API stores its own state in memory.** Every repository in
+> `backend/src/infrastructure/repositories` is an in-memory adapter behind a port
+> declared in `backend/src/domain/repositories`, so API state does not survive a
+> container restart. PostgreSQL above belongs to n8n (`DB_TYPE=postgresdb`), and is
+> the natural target when you implement a durable adapter: write one class per
+> repository interface and rebind it in `backend/src/config/container.ts`. Nothing
+> above the port layer changes.
 
 ### Verify Running Containers:
 ```bash
-docker-compose ps
+docker compose ps
 ```
 
 ### View Live Logs:
 ```bash
-docker-compose logs -f api
+docker compose logs -f api
 ```
 
 ### Stop Containers:
 ```bash
-docker-compose down
+docker compose down
 ```
 
 ---
@@ -96,12 +103,30 @@ docker-compose down
 | `JWT_SECRET` | Secret key for access JWTs (>= 32 chars) | — | Yes |
 | `JWT_REFRESH_SECRET` | Secret key for refresh tokens (>= 32 chars) | — | Yes |
 | `API_KEY_SECRET` | Secret key used for signing API keys | — | Yes |
-| `GHL_CLIENT_ID` | GoHighLevel marketplace app Client ID | — | Optional |
-| `GHL_CLIENT_SECRET` | GoHighLevel marketplace app Client Secret | — | Optional |
-| `GHL_WEBHOOK_SECRET` | Inbound GHL HMAC-SHA256 verification secret | — | Optional |
-| `N8N_BASE_URL` | Base URL of n8n instance | `http://localhost:5678` | Yes |
-| `LOG_LEVEL` | Structured logging verbosity (`info`, `debug`) | `info` | No |
-| `ERROR_TRACKING_DSN` | External Sentry or webhook DSN sink | — | No |
+| `GHL_CLIENT_ID` | GoHighLevel marketplace app Client ID | — | Yes |
+| `GHL_CLIENT_SECRET` | GoHighLevel marketplace app Client Secret | — | Yes |
+| `GHL_WEBHOOK_SECRET` | Inbound GHL HMAC-SHA256 verification secret | — | Yes |
+| `GHL_REDIRECT_URI` | OAuth callback registered on the GHL app | localhost URL | No |
+| `GHL_API_BASE_URL` | GoHighLevel REST API base URL | `https://services.leadconnectorhq.com` | No |
+| `N8N_API_KEY` | API key for dispatching workflow executions | — | Yes |
+| `N8N_WEBHOOK_SECRET` | HMAC secret for inbound n8n callbacks | — | Yes |
+| `N8N_BASE_URL` | Base URL of n8n instance | `http://localhost:5678` | No |
+| `N8N_WEBHOOK_URL` | n8n webhook trigger base URL | `http://localhost:5678/webhook` | No |
+| `APP_NAME` | Service name reported by `/health` | `highflow-api` | No |
+| `API_PREFIX` | Prefix mounted in front of every route | `/api/v1` | No |
+| `CORS_ORIGINS` | Comma-separated CORS allowlist | localhost origins | No |
+| `JWT_EXPIRES_IN` | Access-token lifetime | `1d` | No |
+| `JWT_REFRESH_EXPIRES_IN` | Refresh-token lifetime | `7d` | No |
+| `QUEUE_MAX_RETRIES` | Attempts before an event moves to the DLQ | `5` | No |
+| `QUEUE_BACKOFF_FACTOR_MS` | Base delay for exponential backoff | `1000` | No |
+| `RATE_LIMIT_WINDOW_MS` | Rate-limit window length in ms | `900000` | No |
+| `RATE_LIMIT_MAX_REQUESTS` | Requests allowed per window | `1000` | No |
+| `LOG_LEVEL` | Structured logging verbosity (`info`, `debug`, `silent`) | `info` | No |
+| `ERROR_TRACKING_DSN` | Sentry / GlitchTip / webhook DSN sink. Blank disables it. | blank | No |
+
+This table is the deployment subset. [`.env.example`](../.env.example) at the
+repository root is the authoritative catalogue for all three workspaces, and
+`npm run check:env` fails the build if it ever falls out of step with the source.
 
 ---
 
