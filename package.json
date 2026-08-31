@@ -32,9 +32,10 @@
     "test:coverage": "npm --prefix backend run test:coverage",
     "test:sdk:coverage": "npm --prefix packages/sdk run test:coverage",
     "test:ci": "npm --prefix backend run test:coverage && npm --prefix packages/sdk run test:coverage",
-    "check": "npm run check:env && npm run check:lockfiles",
+    "check": "npm run check:env && npm run check:lockfiles && npm run check:deps",
     "check:env": "node scripts/check-env-docs.js",
     "check:lockfiles": "node scripts/check-lockfiles.js",
+    "check:deps": "node scripts/check-deps-docs.js",
     "verify": "npm run check && npm run typecheck && npm run lint && npm run build && npm test",
     "start": "npm --prefix backend run start",
     "seed": "npm --prefix backend run seed"
