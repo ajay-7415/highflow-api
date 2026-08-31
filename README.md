@@ -118,6 +118,11 @@ Use `npm ci` rather than `npm install` for a reproducible install from the
 committed lockfile. `npm install` works too, and is what you want when you are
 deliberately changing a dependency.
 
+Prefer a container? Open the repo in any Dev Containers–compatible editor and
+[`.devcontainer/devcontainer.json`](.devcontainer/devcontainer.json) builds a
+Node 22 environment and runs `npm ci` for you. `docker-compose up -d` brings up
+the full running stack instead (API, dashboard, n8n, PostgreSQL).
+
 ### 2. Verify the Clone (no configuration required)
 
 Before touching any config, confirm the checkout is sound. This runs the same
@@ -386,7 +391,8 @@ npm run typecheck        # tsc --noEmit across backend, frontend and SDK
 npm run lint             # ESLint (backend, SDK) + Oxlint (frontend)
 npm run check:env        # every env var read by the source is documented
 npm run check:lockfiles  # every lockfile matches its package.json
-npm run check            # both checks above
+npm run check:deps       # docs/DEPENDENCIES.md lists every direct dependency
+npm run check            # all three checks above
 
 npm run verify           # everything: check + typecheck + lint + build + test
 ```
@@ -414,7 +420,10 @@ Every push and pull request runs [`.github/workflows/ci.yml`](.github/workflows/
   typecheck, lint, build, `npm test`, then coverage thresholds.
 - **Audit** — `npm audit --audit-level=high` run separately against the root and
   each of the three workspace lockfiles, so no workspace hides a vulnerability
-  behind the hoisted tree.
+  behind the hoisted tree. Every direct dependency, and the policy for the
+  major bumps currently held back, is catalogued in
+  [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md) — kept in sync with the
+  manifests by `npm run check:deps`.
 - **SDK standalone** — installs, type-checks, builds and tests `@highflow/sdk`
   outside the monorepo from its own lockfile, exactly as a consumer would.
 - **Docker** — builds both production images, which doubles as proof that the

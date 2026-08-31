@@ -26,6 +26,14 @@ All notable changes to **HighFlow API** are documented in this file.
 - **Pull request template** and a rewritten `CONTRIBUTING.md` covering commit size,
   shipping tests alongside features, and the offline-test requirement.
 - **`packages/sdk/.env.example`** documenting the SDK example scripts’ variables.
+- **`docs/DEPENDENCIES.md`**: a per-workspace inventory of every direct dependency,
+  transitive-package counts, an `npm outdated` snapshot, and the rationale for each
+  held-back major version (ESLint 10, Jest 30, TypeScript 7, `@types/node` 26).
+- **`npm run check:deps`**: fails the build if a workspace declares a direct
+  dependency the inventory does not document, or lists one it no longer uses. Added
+  to `npm run check`, so `verify` and CI enforce it.
+- **`.devcontainer/devcontainer.json`**: opens the repo in a Node 22 container and
+  runs `npm ci`, so the project builds and tests in isolation with no local setup.
 
 ### Changed
 - **CI now runs the documented commands.** Added env-doc, lockfile, and typecheck gates;

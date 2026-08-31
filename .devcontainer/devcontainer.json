@@ -1,0 +1,25 @@
+{
+  "name": "HighFlow API",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:22",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+
+  // One command brings the whole monorepo up from the committed lockfile. After
+  // this finishes, `npm run verify` passes with no further configuration.
+  "postCreateCommand": "npm ci",
+
+  "forwardPorts": [3000, 4000, 5678, 5432],
+  "portsAttributes": {
+    "3000": { "label": "Control Center (frontend)" },
+    "4000": { "label": "HighFlow API (backend)" },
+    "5678": { "label": "n8n" },
+    "5432": { "label": "PostgreSQL (n8n store)" }
+  },
+
+  "customizations": {
+    "vscode": {
+      "extensions": ["dbaeumer.vscode-eslint", "esbenp.prettier-vscode"]
+    }
+  }
+}

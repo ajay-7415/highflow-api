@@ -28,6 +28,7 @@ runs, in order:
 | :--- | :--- | :--- |
 | Env docs | `npm run check:env` | Every variable the source reads is documented in the matching `.env.example`, and nothing documented is unread |
 | Lockfiles | `npm run check:lockfiles` | All four lockfiles still agree with their `package.json` |
+| Dependency docs | `npm run check:deps` | `docs/DEPENDENCIES.md` lists every direct dependency each workspace declares, and nothing it no longer uses |
 | Types | `npm run typecheck` | `tsc --noEmit` over backend, frontend and SDK — **including tests**, which the build configs exclude |
 | Lint | `npm run lint` | ESLint (backend, SDK) and Oxlint (frontend) |
 | Build | `npm run build` | SDK, backend and frontend all compile |
@@ -75,6 +76,10 @@ cp package-lock.json "$OLDPWD/packages/sdk/package-lock.json"
 ```
 
 `npm run check:lockfiles` verifies the result.
+
+If you added or removed a **direct** dependency, add or remove its line in
+[`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md) in the same commit —
+`npm run check:deps` fails the build otherwise.
 
 ## Commits
 
