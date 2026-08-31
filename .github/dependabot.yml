@@ -1,41 +1,136 @@
+# ==========================================================================
+# Dependabot configuration
+# ==========================================================================
+#
+# Coverage note: this is an npm workspaces monorepo. `npm ci` at the root
+# installs everything from the root lockfile, but each workspace also keeps a
+# standalone lockfile so its Docker image and its published artefact build
+# reproducibly on their own. Every one of those manifests is listed below, so
+# no workspace can silently fall behind on security patches. The
+# `lockfile-integrity` job in ci.yml fails the build if any of them drifts out
+# of sync with its package.json.
+#
+# Updates are grouped so a routine week produces a handful of reviewable PRs
+# rather than thirty. Major bumps stay ungrouped and arrive individually,
+# because those are the ones that need a human to read the changelog.
+# ==========================================================================
+
 version: 2
 updates:
-  # Maintain dependencies for npm root workspace
+  # ------------------------------------------------------------------------
+  # npm — workspace root (hoisted dependency tree, shared tooling)
+  # ------------------------------------------------------------------------
   - package-ecosystem: 'npm'
     directory: '/'
     schedule:
       interval: 'weekly'
+      day: 'monday'
     open-pull-requests-limit: 10
     labels:
       - 'dependencies'
       - 'automated'
+    groups:
+      root-minor-and-patch:
+        patterns: ['*']
+        update-types: ['minor', 'patch']
 
-  # Maintain dependencies for backend
+  # ------------------------------------------------------------------------
+  # npm — backend workspace (Express API)
+  # ------------------------------------------------------------------------
   - package-ecosystem: 'npm'
     directory: '/backend'
     schedule:
       interval: 'weekly'
+      day: 'monday'
     open-pull-requests-limit: 10
     labels:
       - 'backend'
       - 'dependencies'
+    groups:
+      backend-dev-dependencies:
+        dependency-type: 'development'
+        patterns: ['*']
+        update-types: ['minor', 'patch']
+      backend-production-dependencies:
+        dependency-type: 'production'
+        patterns: ['*']
+        update-types: ['minor', 'patch']
 
-  # Maintain dependencies for frontend
+  # ------------------------------------------------------------------------
+  # npm — frontend workspace (React 19 + Vite dashboard)
+  # ------------------------------------------------------------------------
   - package-ecosystem: 'npm'
     directory: '/frontend'
     schedule:
       interval: 'weekly'
+      day: 'monday'
     open-pull-requests-limit: 10
     labels:
       - 'frontend'
       - 'dependencies'
+    groups:
+      frontend-dev-dependencies:
+        dependency-type: 'development'
+        patterns: ['*']
+        update-types: ['minor', 'patch']
+      frontend-production-dependencies:
+        dependency-type: 'production'
+        patterns: ['*']
+        update-types: ['minor', 'patch']
 
-  # Maintain GitHub Actions dependencies
+  # ------------------------------------------------------------------------
+  # npm — @highflow/sdk workspace (published TypeScript client)
+  # ------------------------------------------------------------------------
+  - package-ecosystem: 'npm'
+    directory: '/packages/sdk'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+    open-pull-requests-limit: 10
+    labels:
+      - 'sdk'
+      - 'dependencies'
+    groups:
+      sdk-dev-dependencies:
+        dependency-type: 'development'
+        patterns: ['*']
+        update-types: ['minor', 'patch']
+
+  # ------------------------------------------------------------------------
+  # GitHub Actions used by the CI/CD pipeline
+  # ------------------------------------------------------------------------
   - package-ecosystem: 'github-actions'
     directory: '/'
     schedule:
       interval: 'weekly'
+      day: 'monday'
     open-pull-requests-limit: 5
     labels:
       - 'ci'
+      - 'dependencies'
+    groups:
+      github-actions:
+        patterns: ['*']
+
+  # ------------------------------------------------------------------------
+  # Docker base images for the deployable containers
+  # ------------------------------------------------------------------------
+  - package-ecosystem: 'docker'
+    directory: '/backend'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+    open-pull-requests-limit: 5
+    labels:
+      - 'docker'
+      - 'dependencies'
+
+  - package-ecosystem: 'docker'
+    directory: '/frontend'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+    open-pull-requests-limit: 5
+    labels:
+      - 'docker'
       - 'dependencies'

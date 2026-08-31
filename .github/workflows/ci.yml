@@ -11,11 +11,19 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
-  test-and-build:
-    name: 🧪 Test, Lint & Build
+  # ==========================================================================
+  # The gate a fresh clone must pass. Every command below is the same one the
+  # README tells a developer to run — no CI-only shortcuts, no hidden setup.
+  # ==========================================================================
+  verify:
+    name: 🧪 Verify (Node ${{ matrix.node-version }})
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         node-version: [20.x, 22.x]
 
@@ -29,39 +37,122 @@ jobs:
           node-version: ${{ matrix.node-version }}
           cache: 'npm'
 
-      - name: 📦 Install Root & Workspace Dependencies
+      - name: 📦 Install Workspace Dependencies (clean, from lockfile)
         run: npm ci
 
-      - name: 🔒 Security Audit Dependencies
-        run: npm audit --audit-level=high
+      - name: 📋 Verify Environment Docs Match the Source
+        run: npm run check:env
 
-      - name: 🔍 Run Linter (ESLint & Code Standards)
+      - name: 🔗 Verify Every Lockfile Matches Its Manifest
+        run: npm run check:lockfiles
+
+      - name: 🔎 Type-check Backend, Frontend & SDK (tsc --noEmit)
+        run: npm run typecheck
+
+      - name: 🔍 Lint Backend, Frontend & SDK
         run: npm run lint
 
-      - name: 📦 Build SDK (TypeScript Package)
-        run: npm --prefix packages/sdk run build
+      - name: 🏗️ Build SDK, Backend & Frontend
+        run: npm run build
 
-      - name: 🏗️ Build Backend (TypeScript Compiler)
-        run: npm --prefix backend run build
+      # No `env:` block: the suite is hermetic by design. It supplies its own
+      # configuration (backend/tests/setup.ts) and a network guard rejects every
+      # non-loopback request, so no secrets or accounts are required here or on
+      # a developer's machine. Adding credentials would hide a regression.
+      - name: 🚀 Run Full Test Suite (the documented `npm test`)
+        run: npm test
 
-      - name: ⚛️ Build Frontend (React 19 + Vite Production Bundle)
-        run: npm --prefix frontend run build
+      - name: 📊 Re-run With Coverage Thresholds Enforced
+        run: npm run test:ci
 
-      - name: 🚀 Run Tests & Enforce Coverage Thresholds
-        run: npm --prefix backend run test:coverage
-        env:
-          NODE_ENV: test
-          JWT_SECRET: ci_test_secret_key_32_characters_minimum!
-          JWT_REFRESH_SECRET: ci_test_refresh_secret_key_32_chars!
-          API_KEY_SECRET: ci_test_api_key_secret_32_chars!
-          GHL_CLIENT_ID: test_ghl_client_id
-          GHL_CLIENT_SECRET: test_ghl_client_secret
-          GHL_WEBHOOK_SECRET: test_ghl_webhook_hmac_secret
+      - name: 📤 Upload Coverage Reports
+        if: matrix.node-version == '22.x'
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-reports
+          path: |
+            backend/coverage/lcov.info
+            packages/sdk/coverage/lcov.info
+          if-no-files-found: warn
+          retention-days: 14
 
+  # ==========================================================================
+  # Audits each workspace's dependency tree on its own. npm resolves a nested
+  # workspace to the monorepo root, so every workspace is copied out of the tree
+  # first — that is the only way to audit exactly what its Docker image and its
+  # published artefact install.
+  # ==========================================================================
+  dependency-audit:
+    name: 🔒 Audit (${{ matrix.workspace }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        workspace: ['.', 'backend', 'frontend', 'packages/sdk']
+
+    steps:
+      - name: 📥 Checkout Code
+        uses: actions/checkout@v4
+
+      - name: 🟢 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+
+      - name: 🔒 Audit "${{ matrix.workspace }}" at high severity
+        run: |
+          set -euo pipefail
+          if [ "${{ matrix.workspace }}" = "." ]; then
+            npm audit --audit-level=high
+          else
+            target="$RUNNER_TEMP/audit"
+            mkdir -p "$target"
+            cp "${{ matrix.workspace }}/package.json" "$target/package.json"
+            cp "${{ matrix.workspace }}/package-lock.json" "$target/package-lock.json"
+            cd "$target"
+            npm audit --audit-level=high
+          fi
+
+  # ==========================================================================
+  # Proves the standalone SDK lockfile is real: the package installs, builds and
+  # tests outside the monorepo, exactly as a consumer of @highflow/sdk would.
+  # ==========================================================================
+  sdk-standalone:
+    name: 📦 SDK Builds Outside the Monorepo
+    runs-on: ubuntu-latest
+    needs: verify
+
+    steps:
+      - name: 📥 Checkout Code
+        uses: actions/checkout@v4
+
+      - name: 🟢 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+
+      - name: 📦 Install, Build & Test From the SDK's Own Lockfile
+        run: |
+          set -euo pipefail
+          target="$RUNNER_TEMP/sdk"
+          mkdir -p "$target"
+          cp -r packages/sdk/. "$target/"
+          rm -rf "$target/node_modules" "$target/dist"
+          cd "$target"
+          npm ci
+          npm run typecheck
+          npm run build
+          npm test
+
+  # ==========================================================================
+  # Container builds double as the isolation check for the backend and frontend
+  # lockfiles: each image builds from a single workspace directory and runs
+  # `npm ci` against that workspace's standalone lockfile.
+  # ==========================================================================
   docker-validation:
     name: 🐳 Docker Container Build Validation
     runs-on: ubuntu-latest
-    needs: test-and-build
+    needs: verify
 
     steps:
       - name: 📥 Checkout Code
