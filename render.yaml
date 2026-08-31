@@ -1,3 +1,11 @@
+# ==========================================================================
+# Render Blueprint — one-click deployment of the API and the dashboard.
+#
+# Before deploying, set the values marked `sync: false`. Render prompts for
+# each one in the Blueprint UI and never stores them in this file, which is
+# where they would end up in your git history.
+# ==========================================================================
+
 services:
   # ==========================================================
   # HighFlow API — Backend REST & Automation Middleware Engine
@@ -6,7 +14,7 @@ services:
     name: highflow-api
     runtime: node
     plan: starter
-    buildCommand: npm --prefix backend install && npm --prefix backend run build
+    buildCommand: npm ci && npm --prefix backend run build
     startCommand: npm --prefix backend run start
     healthCheckPath: /health
     autoDeploy: true
@@ -19,20 +27,48 @@ services:
         value: /api/v1
       - key: APP_NAME
         value: highflow-api
+
+      # Set this to the dashboard's own URL once Render has provisioned it.
+      # A request from an origin not on this list is rejected by CORS.
       - key: CORS_ORIGINS
-        value: http://localhost:3000,http://localhost:5173,https://frontend-phi-umber-71.vercel.app
+        sync: false
+
+      # Generated once by Render and held in its secret store.
       - key: JWT_SECRET
         generateValue: true
       - key: JWT_REFRESH_SECRET
         generateValue: true
       - key: API_KEY_SECRET
         generateValue: true
+
+      # GoHighLevel marketplace app credentials. Required — the OAuth flow and
+      # inbound webhook verification do not work without them.
+      - key: GHL_CLIENT_ID
+        sync: false
+      - key: GHL_CLIENT_SECRET
+        sync: false
+      - key: GHL_WEBHOOK_SECRET
+        sync: false
       - key: GHL_API_BASE_URL
         value: https://services.leadconnectorhq.com
+
+      # n8n instance. Required — outbound dispatch and inbound callback
+      # verification both depend on these.
       - key: N8N_BASE_URL
-        value: http://localhost:5678
+        sync: false
+      - key: N8N_WEBHOOK_URL
+        sync: false
+      - key: N8N_API_KEY
+        sync: false
+      - key: N8N_WEBHOOK_SECRET
+        sync: false
+
       - key: LOG_LEVEL
         value: info
+
+      # Optional: Sentry / GlitchTip / webhook DSN. Leave unset to disable.
+      # - key: ERROR_TRACKING_DSN
+      #   sync: false
 
   # ==========================================================
   # HighFlow Control Center — Interactive React Dashboard
@@ -41,12 +77,15 @@ services:
     name: highflow-frontend
     runtime: static
     plan: free
-    buildCommand: npm --prefix frontend install && npm --prefix frontend run build
+    buildCommand: npm ci && npm --prefix frontend run build
     staticPublishPath: ./frontend/dist
     autoDeploy: true
     envVars:
+      # Must be the API's full base URL including scheme and API prefix, e.g.
+      # https://highflow-api.onrender.com/api/v1
+      #
+      # This cannot be derived with `fromService`: Render's `host` property
+      # yields a bare hostname, and the dashboard needs the scheme and the
+      # /api/v1 path as well. Set it explicitly after the API service is up.
       - key: VITE_API_BASE_URL
-        fromService:
-          type: web
-          name: highflow-api
-          property: host
+        sync: false

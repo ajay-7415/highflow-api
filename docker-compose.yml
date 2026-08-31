@@ -1,4 +1,21 @@
-version: '3.8'
+# ==========================================================================
+# HighFlow — local multi-container stack
+# ==========================================================================
+#
+# A note on persistence, because it is the first thing to understand about
+# this stack: the HighFlow API keeps its own state in memory. Every repository
+# in `backend/src/infrastructure/repositories` is an in-memory adapter behind a
+# port defined in `backend/src/domain/repositories`. That is a deliberate
+# starting point — it makes the service trivial to boot, test and demo — but it
+# means API state does not survive a container restart.
+#
+# PostgreSQL below is real, and it belongs to n8n: n8n is configured to use it
+# instead of its default embedded SQLite, so workflows and execution history
+# persist. It is also the natural target when you replace the in-memory
+# repositories with a durable adapter; see docs/DEPLOYMENT_GUIDE.md.
+#
+#   docker compose up -d
+# ==========================================================================
 
 services:
   # ==========================================================
@@ -17,22 +34,24 @@ services:
       - NODE_ENV=production
       - APP_NAME=highflow-api
       - API_PREFIX=/api/v1
-      - CORS_ORIGINS=http://localhost:3000,http://localhost:5173,http://localhost:5678,https://frontend-phi-umber-71.vercel.app
+      - CORS_ORIGINS=http://localhost:3000,http://localhost:5173,http://localhost:5678
+      # Development-only secrets. Override every one of these before deploying:
+      # `docker compose --env-file .env.production up -d`, or set them in your
+      # host's secret manager.
       - JWT_SECRET=super_secret_jwt_key_change_in_production_32chars_min!
       - JWT_REFRESH_SECRET=super_secret_refresh_jwt_key_change_in_production!
+      - API_KEY_SECRET=api_key_secret_for_n8n_hmac_signing_key_32chars!
       - N8N_BASE_URL=http://n8n:5678
       - N8N_WEBHOOK_URL=http://n8n:5678/webhook
     healthcheck:
-      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:4000/health || exit 1"]
+      test: ['CMD-SHELL', 'wget --no-verbose --tries=1 --spider http://localhost:4000/health || exit 1']
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 5s
+    # The API talks to n8n and to nothing else. It holds no database
+    # connection, so it deliberately does not wait on postgres.
     depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
       n8n:
         condition: service_started
     networks:
@@ -56,7 +75,7 @@ services:
       - highflow-net
 
   # ==========================================================
-  # n8n Workflow Automation Engine
+  # n8n Workflow Automation Engine (backed by PostgreSQL)
   # ==========================================================
   n8n:
     image: docker.n8n.io/n8nio/n8n:latest
@@ -70,14 +89,25 @@ services:
       - N8N_PROTOCOL=http
       - WEBHOOK_URL=http://localhost:5678/
       - GENERIC_TIMEZONE=UTC
+      # Persist workflows and execution history in PostgreSQL rather than the
+      # default embedded SQLite file.
+      - DB_TYPE=postgresdb
+      - DB_POSTGRESDB_HOST=postgres
+      - DB_POSTGRESDB_PORT=5432
+      - DB_POSTGRESDB_DATABASE=highflow_db
+      - DB_POSTGRESDB_USER=highflow_user
+      - DB_POSTGRESDB_PASSWORD=highflow_secure_password
     volumes:
       - n8n_data:/home/node/.n8n
       - ./workflows:/workflows
+    depends_on:
+      postgres:
+        condition: service_healthy
     networks:
       - highflow-net
 
   # ==========================================================
-  # PostgreSQL Database
+  # PostgreSQL — durable store for n8n
   # ==========================================================
   postgres:
     image: postgres:16-alpine
@@ -90,31 +120,12 @@ services:
     ports:
       - '5432:5432'
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U highflow_user -d highflow_db"]
+      test: ['CMD-SHELL', 'pg_isready -U highflow_user -d highflow_db']
       interval: 10s
       timeout: 5s
       retries: 5
     volumes:
       - pg_data:/var/lib/postgresql/data
-    networks:
-      - highflow-net
-
-  # ==========================================================
-  # Redis In-Memory Store & Cache
-  # ==========================================================
-  redis:
-    image: redis:7-alpine
-    container_name: highflow-redis
-    restart: unless-stopped
-    ports:
-      - '6379:6379'
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    volumes:
-      - redis_data:/data
     networks:
       - highflow-net
 
@@ -124,5 +135,4 @@ networks:
 
 volumes:
   pg_data:
-  redis_data:
   n8n_data:
