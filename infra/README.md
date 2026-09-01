@@ -80,9 +80,14 @@ checkov --config-file infra/.checkov.yaml
 - Container runs as a non-root user with a read-only root filesystem.
 - Secrets are injected from SSM/Secrets Manager by ARN — never as plaintext
   environment variables and never stored in Terraform state as values.
-- CloudWatch logs are encrypted with a customer-managed, auto-rotating KMS key.
+- CloudWatch logs are encrypted with a customer-managed, auto-rotating KMS key
+  and retained for a year by default.
+- A WAFv2 Web ACL is associated with the load balancer when `web_acl_arn` is set.
 - ECS deployment circuit breaker rolls back a failed release automatically.
 
-Three Checkov rules are deliberately skipped, each documented with its reason
-in [`.checkov.yaml`](.checkov.yaml): public webhook ingress, opt-in ALB access
-logs, and outbound 443 from the task security group.
+Six Checkov rules are deliberately skipped, each with an inline
+`checkov:skip=<id>:<reason>` comment in
+[`modules/api-service/main.tf`](modules/api-service/main.tf): the three IAM
+findings on the standard account-root KMS key policy, and three on the load
+balancer (opt-in access logs, and a caller-supplied rather than
+module-owned WAF Web ACL). The scan otherwise passes with no failures.

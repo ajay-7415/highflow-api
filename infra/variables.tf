@@ -39,6 +39,12 @@ variable "cors_origins" {
   type        = string
 }
 
+variable "web_acl_arn" {
+  description = "Optional AWS WAFv2 Web ACL ARN to associate with the load balancer. Empty leaves WAF to a fronting CDN."
+  type        = string
+  default     = ""
+}
+
 variable "app_secret_arns" {
   description = "JWT / API-key secret env var names mapped to their SSM or Secrets Manager ARNs."
   type        = map(string)

@@ -92,9 +92,15 @@ variable "access_logs_bucket" {
 }
 
 variable "log_retention_days" {
-  description = "CloudWatch Logs retention for the service log group."
+  description = "CloudWatch Logs retention for the service log group. Defaults to one year to satisfy common log-retention policy."
   type        = number
-  default     = 30
+  default     = 365
+}
+
+variable "web_acl_arn" {
+  description = "Optional AWS WAFv2 Web ACL ARN to associate with the load balancer. Leave empty to attach WAF at a fronting CDN (e.g. CloudFront) instead."
+  type        = string
+  default     = ""
 }
 
 variable "health_check_path" {

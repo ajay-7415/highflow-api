@@ -7,6 +7,7 @@ module "api" {
   private_subnet_ids = var.private_subnet_ids
   container_image    = var.container_image
   certificate_arn    = var.certificate_arn
+  web_acl_arn        = var.web_acl_arn
 
   environment = {
     NODE_ENV         = "production"

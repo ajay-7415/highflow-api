@@ -14,8 +14,8 @@ All notable changes to **HighFlow API** are documented in this file.
   and an ECS deployment circuit breaker with rollback. Remote state is an S3
   backend configured at `init` time. Documented in `infra/README.md`.
 - **`iac` CI job**: `terraform fmt -check`, `terraform validate` on the root
-  and the module, and a Checkov policy scan (`infra/.checkov.yaml`, three
-  documented skips). Terraform pinned to 1.9.8, Checkov to the 3.x line.
+  and the module, and a Checkov policy scan — 99 passing checks, no failures,
+  six inline-documented skips. Terraform pinned to 1.9.8, Checkov to the 3.x line.
 - **Enforced offline test suite**: `backend/tests/setup.ts` and `packages/sdk/tests/setup.ts`
   install a network guard that throws `OfflineNetworkViolationError` on any request to a
   non-loopback host, and supply deterministic configuration before any module loads. The

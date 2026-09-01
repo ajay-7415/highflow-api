@@ -28,6 +28,9 @@ data "aws_caller_identity" "current" {}
 # Customer-managed key that encrypts the service log group.
 # ---------------------------------------------------------------------------
 data "aws_iam_policy_document" "logs_kms" {
+  # checkov:skip=CKV_AWS_109:Account-root administration is AWS's recommended baseline KMS key policy; omitting it risks permanently locking the key.
+  # checkov:skip=CKV_AWS_111:The root statement's write actions are bounded to this key — a key policy is attached to one key and "*" resolves to that key.
+  # checkov:skip=CKV_AWS_356:"*" in a KMS key policy is self-referential (this key only), not a broad multi-resource grant.
   statement {
     sid       = "AllowAccountAdministration"
     effect    = "Allow"
@@ -149,6 +152,9 @@ resource "aws_vpc_security_group_egress_rule" "tasks_https" {
 # Application load balancer.
 # ---------------------------------------------------------------------------
 resource "aws_lb" "api" {
+  # checkov:skip=CKV_AWS_91:Access logging is opt-in via var.access_logs_bucket so the module carries no hard S3 dependency; enable it in production.
+  # checkov:skip=CKV2_AWS_28:WAF is attached via var.web_acl_arn, or upstream at a fronting CDN; the load balancer is not required to own the Web ACL.
+  # checkov:skip=CKV2_AWS_76:The Web ACL is caller-supplied by ARN (var.web_acl_arn); its managed rule groups, including the Log4j set, are configured where the ACL is defined.
   name                       = var.name
   load_balancer_type         = "application"
   internal                   = false
@@ -218,6 +224,13 @@ resource "aws_lb_listener" "http_redirect" {
       status_code = "HTTP_301"
     }
   }
+}
+
+resource "aws_wafv2_web_acl_association" "api" {
+  count = var.web_acl_arn == "" ? 0 : 1
+
+  resource_arn = aws_lb.api.arn
+  web_acl_arn  = var.web_acl_arn
 }
 
 # ---------------------------------------------------------------------------
