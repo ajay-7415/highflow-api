@@ -5,6 +5,17 @@ All notable changes to **HighFlow API** are documented in this file.
 ## [Unreleased]
 
 ### Added
+- **AWS deployment (`infra/`)**: a Terraform root plus a reusable
+  `modules/api-service` that runs the `backend/Dockerfile` image on AWS ECS
+  Fargate behind an internet-facing Application Load Balancer — HTTPS-only
+  listener on a TLS 1.3 policy, tasks in private subnets with a non-root,
+  read-only-root-filesystem container, secrets injected from SSM / Secrets
+  Manager by ARN, CloudWatch logs encrypted with an auto-rotating KMS key,
+  and an ECS deployment circuit breaker with rollback. Remote state is an S3
+  backend configured at `init` time. Documented in `infra/README.md`.
+- **`iac` CI job**: `terraform fmt -check`, `terraform validate` on the root
+  and the module, and a Checkov policy scan (`infra/.checkov.yaml`, three
+  documented skips). Terraform pinned to 1.9.8, Checkov to the 3.x line.
 - **Enforced offline test suite**: `backend/tests/setup.ts` and `packages/sdk/tests/setup.ts`
   install a network guard that throws `OfflineNetworkViolationError` on any request to a
   non-loopback host, and supply deterministic configuration before any module loads. The
@@ -62,6 +73,14 @@ All notable changes to **HighFlow API** are documented in this file.
   “0 dropped events” regardless of the result. Caught by the new typecheck.
 - **dotenv startup banner** suppressed (`quiet: true`), which was printing on every boot
   and inside test output.
+
+### Removed
+- **Commercial monetization guide and training-asset props.**
+  `docs/MONETIZATION_GUIDE.md`, a five-line `datasets/highflow_agent_training.jsonl`
+  and a 26-line `eval/benchmark_tasks.json` were addressed at a prospective buyer,
+  not a user, and no code or test referenced them. Removed along with the README
+  links to them and a dead link to an `AI_TRAINING_CURRICULUM.md` that was never
+  committed. The runnable `packages/sdk/examples/ai-agent.ts` recipe stays.
 
 ## [1.1.0] - 2026-08-29
 

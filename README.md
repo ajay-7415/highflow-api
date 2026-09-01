@@ -94,9 +94,25 @@ highflow-api/
 │       ├── tests/            # 69 tests covering every client method
 │       └── package.json      # Dual CJS/ESM zero-dependency package
 ├── workflows/                # Ready-to-import n8n workflow blueprints
+├── infra/                    # Terraform: AWS ECS Fargate deployment for the API
 ├── docker-compose.yml        # Multi-container orchestration (api, dashboard, n8n, postgres)
 └── package.json              # Root workspace orchestrator
 ```
+
+### Deployment & infrastructure
+
+The application ships three deployment paths, from simplest to most managed:
+
+| Path | Files | Use for |
+| :--- | :--- | :--- |
+| PaaS one-click | [`render.yaml`](render.yaml), [`railway.json`](railway.json) | Fastest hosted deploy of API + dashboard |
+| Single host | [`docker-compose.yml`](docker-compose.yml) | Local development, demos, a single VM |
+| AWS (Terraform) | [`infra/`](infra/) | Reproducible cloud deployment of the API on ECS Fargate behind an ALB, with remote state and a Checkov policy scan in CI |
+
+`infra/` covers the **API** only; deploy the static frontend bundle with any
+of the PaaS options above. See [`infra/README.md`](infra/README.md) for the
+module, its inputs and the `terraform` / `checkov` commands, which CI runs in
+the `iac` job of [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 
 ---
 
