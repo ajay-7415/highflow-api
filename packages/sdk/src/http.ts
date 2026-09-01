@@ -13,6 +13,7 @@ import {
   HighFlowTimeoutError,
   HighFlowNetworkError,
 } from './errors';
+import { buildHeaders, requestTokenRefresh } from './auth-refresh';
 
 export class HttpClient {
   private baseUrl: string;
@@ -78,24 +79,12 @@ export class HttpClient {
     return url.toString();
   }
 
-  private buildHeaders(options?: RequestOptions): Record<string, string> {
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-      'X-Request-Id': `hf_sdk_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
-      ...this.defaultHeaders,
-      ...(options?.headers || {}),
-    };
-
-    if (!options?.skipAuth) {
-      if (this.token) {
-        headers['Authorization'] = `Bearer ${this.token}`;
-      } else if (this.apiKey) {
-        headers['X-API-Key'] = this.apiKey;
-      }
-    }
-
-    return headers;
+  private headersFor(options?: RequestOptions): Record<string, string> {
+    return buildHeaders({
+      defaultHeaders: this.defaultHeaders,
+      credentials: { token: this.token, apiKey: this.apiKey },
+      options,
+    });
   }
 
   private async executeFetch(
@@ -128,36 +117,20 @@ export class HttpClient {
 
     this.isRefreshing = true;
     try {
-      const refreshUrl = this.buildUrl('/auth/refresh');
-      const response = await this.customFetch(refreshUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify({ refreshToken: this.refreshToken }),
+      const tokens = await requestTokenRefresh({
+        fetchImpl: this.customFetch,
+        refreshUrl: this.buildUrl('/auth/refresh'),
+        refreshToken: this.refreshToken,
       });
 
-      if (!response.ok) {
+      if (!tokens) {
         return false;
       }
 
-      const body = (await response.json()) as ApiResponseEnvelope<{
-        accessToken: string;
-        refreshToken: string;
-        expiresIn: string;
-      }>;
-      if (body.success && body.data) {
-        this.token = body.data.accessToken;
-        this.refreshToken = body.data.refreshToken;
-        if (this.onTokenRefresh) {
-          this.onTokenRefresh(body.data);
-        }
-        return true;
-      }
-      return false;
-    } catch {
-      return false;
+      this.token = tokens.accessToken;
+      this.refreshToken = tokens.refreshToken;
+      this.onTokenRefresh?.(tokens);
+      return true;
     } finally {
       this.isRefreshing = false;
     }
@@ -170,7 +143,7 @@ export class HttpClient {
     options?: RequestOptions,
   ): Promise<T> {
     const url = this.buildUrl(path, options?.query);
-    const headers = this.buildHeaders(options);
+    const headers = this.headersFor(options);
     const timeout = options?.timeoutMs ?? this.timeoutMs;
 
     const init: RequestInit = {
@@ -186,7 +159,7 @@ export class HttpClient {
       const refreshed = await this.tryAutoRefresh();
       if (refreshed) {
         // Retry with refreshed token
-        const retryHeaders = this.buildHeaders(options);
+        const retryHeaders = this.headersFor(options);
         response = await this.executeFetch(url, { ...init, headers: retryHeaders }, timeout);
       }
     }
