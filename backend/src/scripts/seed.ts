@@ -12,6 +12,7 @@ import { IntegrationEvent } from '../domain/entities/integration-event.entity';
 import { CryptoUtils } from '../shared/utils/crypto.utils';
 import { EVENT_STATUS, USER_ROLES } from '../config/constants';
 import { AppLogger } from '../shared/logger/logger';
+import { demoLocations, demoRoutes } from './seed-data';
 
 export async function seedDatabase(): Promise<{
   usersCount: number;
@@ -41,92 +42,13 @@ export async function seedDatabase(): Promise<{
   await userRepo.save(adminUser);
 
   // 2. Seed GoHighLevel Sub-Account Locations
-  const locationsData = [
-    {
-      id: 'loc_apex_marketing',
-      locationId: 'loc_apex_marketing',
-      name: 'Apex Growth Marketing LLC',
-      companyId: 'comp_agency_01',
-      accessToken: 'ghl_access_token_demo_apex',
-      refreshToken: 'ghl_refresh_token_demo_apex',
-      tokenExpiresAt: new Date(Date.now() + 86400000),
-      isActive: true,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    },
-    {
-      id: 'loc_premier_medspa',
-      locationId: 'loc_premier_medspa',
-      name: 'Premier MedSpa & Aesthetics',
-      companyId: 'comp_agency_01',
-      accessToken: 'ghl_access_token_demo_medspa',
-      refreshToken: 'ghl_refresh_token_demo_medspa',
-      tokenExpiresAt: new Date(Date.now() + 86400000),
-      isActive: true,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    },
-    {
-      id: 'loc_solar_flow',
-      locationId: 'loc_solar_flow',
-      name: 'Solar Flow Pro Systems',
-      companyId: 'comp_agency_02',
-      accessToken: 'ghl_access_token_demo_solar',
-      refreshToken: 'ghl_refresh_token_demo_solar',
-      tokenExpiresAt: new Date(Date.now() + 86400000),
-      isActive: true,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    },
-  ];
-
+  const locationsData = demoLocations();
   for (const loc of locationsData) {
     await locationRepo.save(new GhlLocation(loc));
   }
 
   // 3. Seed n8n Active Automation Routes
-  const routesData = [
-    {
-      id: 'route_ai_lead_score',
-      name: 'AI Lead Scoring & Enrichment',
-      eventType: 'ContactCreated',
-      n8nWebhookUrl: 'http://localhost:5678/webhook/lead-enrichment',
-      filterTag: 'VIP',
-      isActive: true,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    },
-    {
-      id: 'route_missed_call_ai',
-      name: 'Missed Call AI Auto-Responder',
-      eventType: 'InboundMessage',
-      n8nWebhookUrl: 'http://localhost:5678/webhook/missed-call',
-      filterTag: 'MISSED_CALL',
-      isActive: true,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    },
-    {
-      id: 'route_stripe_sync',
-      name: 'Stripe Checkout WON Opportunity Sync',
-      eventType: 'OpportunityStageChanged',
-      n8nWebhookUrl: 'http://localhost:5678/webhook/stripe-sync',
-      filterTag: 'STRIPE',
-      isActive: true,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    },
-    {
-      id: 'route_review_booster',
-      name: 'Appointment Review Booster & Voice Agent',
-      eventType: 'AppointmentCompleted',
-      n8nWebhookUrl: 'http://localhost:5678/webhook/review-booster',
-      isActive: true,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    },
-  ];
-
+  const routesData = demoRoutes();
   for (const route of routesData) {
     await routeRepo.save(new WorkflowRoute(route));
   }
