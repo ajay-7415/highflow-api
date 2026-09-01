@@ -40,10 +40,7 @@ Built in TypeScript on a clean/hexagonal architecture: real-time SSE event strea
   - Published package under `packages/sdk` with dual CommonJS & ESM distributions.
   - Zero external runtime dependencies; compatible with Node.js 18+, Next.js, Edge, and browser.
   - Pre-built tool definitions (`HIGHFLOW_AI_TOOL_SPECS`) ready for OpenAI function calling, Vercel AI SDK, and LangChain.
-- **AI Model Training & Fine-Tuning Ready**:
-  - Curated JSONL training dataset ([`datasets/highflow_agent_training.jsonl`](datasets/highflow_agent_training.jsonl)) for fine-tuning open-source LLMs (Llama 3, Mistral, Qwen, DeepSeek).
-  - Autonomous AI Sales & Support Agent working recipe ([`packages/sdk/examples/ai-agent.ts`](packages/sdk/examples/ai-agent.ts)).
-  - Engineering training curriculum handbook ([`docs/AI_TRAINING_CURRICULUM.md`](docs/AI_TRAINING_CURRICULUM.md)).
+  - Runnable autonomous agent example ([`packages/sdk/examples/ai-agent.ts`](packages/sdk/examples/ai-agent.ts)).
 - **Clean Architecture & Dependency Injection**: Layered separation into Domain, Application, Infrastructure, and Presentation with `tsyringe`.
 - **GoHighLevel v2 API Integration**:
   - Sub-account (Location) OAuth2 authentication & automated token refresh.
@@ -225,7 +222,6 @@ npm run dev:frontend
 - **Interactive Control Center**: [http://localhost:3000](http://localhost:3000)
 - **Interactive Swagger Documentation**: [http://localhost:4000/api/v1/docs](http://localhost:4000/api/v1/docs)
 - **Postman API Collection**: [`docs/highflow_postman_collection.json`](docs/highflow_postman_collection.json)
-- **Commercial Monetization Guide**: [`docs/MONETIZATION_GUIDE.md`](docs/MONETIZATION_GUIDE.md)
 
 ### 6. Build for Production
 
