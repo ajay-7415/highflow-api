@@ -32,7 +32,7 @@ runs, in order:
 | Types | `npm run typecheck` | `tsc --noEmit` over backend, frontend and SDK — **including tests**, which the build configs exclude |
 | Lint | `npm run lint` | ESLint (backend, SDK) and Oxlint (frontend) |
 | Build | `npm run build` | SDK, backend and frontend all compile |
-| Tests | `npm test` | All 192 tests across 43 suites |
+| Tests | `npm test` | All 200 tests across 45 suites |
 
 CI runs exactly these steps, in this order, on Node 20 and 22. There is no
 CI-only gate, so a green local run means a green pipeline.

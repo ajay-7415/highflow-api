@@ -6,7 +6,7 @@
   <img src="https://img.shields.io/badge/React-19.x-blue.svg" alt="React 19" />
   <img src="https://img.shields.io/badge/TypeScript-5.7-blue.svg" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Architecture-Clean%20%2F%20Hexagonal-orange.svg" alt="Architecture" />
-  <img src="https://img.shields.io/badge/Tests-192%20passing-brightgreen.svg" alt="Tests" />
+  <img src="https://img.shields.io/badge/Tests-200%20passing-brightgreen.svg" alt="Tests" />
   <img src="https://img.shields.io/badge/Coverage-90%25%20statements-brightgreen.svg" alt="Coverage" />
   <img src="https://img.shields.io/badge/Tests-offline%20%7C%20no%20credentials-informational.svg" alt="Offline tests" />
   <img src="https://img.shields.io/badge/Deploy-Render%20%7C%20Railway%20%7C%20Docker-blueviolet.svg" alt="Deploy" />
@@ -30,7 +30,7 @@ HighFlow API is a production-grade webhook middleware and automation engine conn
 
 Built in TypeScript on a clean/hexagonal architecture: real-time SSE event streaming, circuit-breaker resilience around every outbound call, HMAC verification on both webhook directions, and a retry/dead-letter queue with exponential backoff.
 
-**A note on persistence.** State lives in memory. Each repository in `backend/src/infrastructure/repositories` is an in-memory adapter implementing a port declared in `backend/src/domain/repositories`, so the service boots, tests and demos with zero infrastructure — and does not survive a restart. Moving to Postgres, SQLite or DynamoDB means writing one adapter per port and swapping the bindings in `backend/src/config/container.ts`; nothing above the port layer changes. The Postgres container in `docker-compose.yml` backs n8n today and is the natural target for that adapter.
+**A note on persistence.** State lives in memory by default. Each repository in `backend/src/infrastructure/repositories` is an in-memory adapter implementing a port declared in `backend/src/domain/repositories`, so the service boots, tests and demos with zero infrastructure — and does not survive a restart. Setting `DATABASE_URL` moves persistence onto PostgreSQL one aggregate at a time, through the `ISqlClient` seam, with nothing above the port layer changing; the user repository is ported already. The full pattern, the enable steps and the checklist for the remaining aggregates are in [`docs/PERSISTENCE.md`](docs/PERSISTENCE.md). The Postgres container in `docker-compose.yml` backs n8n today and is the natural local target.
 
 ---
 
@@ -346,7 +346,7 @@ HighFlow is 100% turnkey deployment-ready for immediate buyer testing and produc
 
 ## 🧪 Testing & Quality Assurance
 
-**192 tests across 43 suites. One command, zero setup:**
+**200 tests across 45 suites. One command, zero setup:**
 
 ```bash
 npm test
@@ -384,7 +384,7 @@ starts needing one, the build breaks rather than quietly passing.
 
 | Suite | Location | Tests | Covers |
 | :--- | :--- | ---: | :--- |
-| Unit | `backend/tests/unit` | 18 suites | Services, queue worker, circuit breaker, HMAC utilities, middleware, SSE streaming |
+| Unit | `backend/tests/unit` | 20 suites | Services, queue worker, circuit breaker, HMAC utilities, middleware, SSE streaming, Postgres adapters against pg-mem |
 | Integration | `backend/tests/integration` | 9 suites | Every REST route end-to-end through a real Express app via supertest |
 | End-to-end | `backend/tests/e2e` | 2 suites | The full 10-step agency pipeline, plus `@highflow/sdk` driving a live local server over HTTP |
 | SDK | `packages/sdk/tests` | 14 suites | Every client method, error mapping, retry and crypto helper |
@@ -392,7 +392,7 @@ starts needing one, the build breaks rather than quietly passing.
 ### The full command set
 
 ```bash
-npm test                 # all 192 tests, backend + SDK          (~30s)
+npm test                 # all 200 tests, backend + SDK          (~30s)
 npm run test:ci          # the same suites, coverage thresholds enforced
 npm run test:backend     # backend only
 npm run test:sdk         # SDK only

@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 import { container } from 'tsyringe';
-import { InMemoryUserRepository } from '../infrastructure/repositories/in-memory-user.repository';
+import { envConfig } from './env.config';
+import { registerPersistence } from './persistence';
 import { InMemoryApiKeyRepository } from '../infrastructure/repositories/in-memory-api-key.repository';
 import { InMemoryGhlLocationRepository } from '../infrastructure/repositories/in-memory-ghl-location.repository';
 import { InMemoryEventRepository } from '../infrastructure/repositories/in-memory-event.repository';
@@ -21,7 +22,8 @@ import { GhlWebhookService } from '../application/services/ghl-webhook.service';
 import { N8nOrchestratorService } from '../application/services/n8n-orchestrator.service';
 
 // Repositories
-container.registerSingleton('IUserRepository', InMemoryUserRepository);
+// User persistence is in-memory unless DATABASE_URL is set (see persistence.ts).
+registerPersistence(container, envConfig);
 container.registerSingleton('IApiKeyRepository', InMemoryApiKeyRepository);
 container.registerSingleton('IGhlLocationRepository', InMemoryGhlLocationRepository);
 container.registerSingleton('IEventRepository', InMemoryEventRepository);

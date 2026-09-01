@@ -5,6 +5,16 @@ All notable changes to **HighFlow API** are documented in this file.
 ## [Unreleased]
 
 ### Added
+- **PostgreSQL persistence path (opt-in).** A new `ISqlClient` port
+  (`domain/ports/sql-client.port.ts`) with a `pg`-backed `PgSqlClient`, a
+  `schema.sql` source of truth, and `config/persistence.ts` which binds the
+  repository ports to Postgres adapters when `DATABASE_URL` is set and to the
+  in-memory adapters otherwise. The **user repository** is ported as the
+  reference implementation, with a contract test that runs its real SQL
+  against `pg-mem` offline (100% statement/function coverage). Adds `pg`,
+  `@types/pg` and `pg-mem` (dev). The pattern and the checklist for the
+  remaining six aggregates are in `docs/PERSISTENCE.md`. Default runtime
+  behaviour is unchanged.
 - **AWS deployment (`infra/`)**: a Terraform root plus a reusable
   `modules/api-service` that runs the `backend/Dockerfile` image on AWS ECS
   Fargate behind an internet-facing Application Load Balancer — HTTPS-only
