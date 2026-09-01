@@ -36,6 +36,7 @@
     "check:env": "node scripts/check-env-docs.js",
     "check:lockfiles": "node scripts/check-lockfiles.js",
     "check:deps": "node scripts/check-deps-docs.js",
+    "check:fresh": "node scripts/check-deps-fresh.js",
     "verify": "npm run check && npm run typecheck && npm run lint && npm run build && npm test",
     "start": "npm --prefix backend run start",
     "seed": "npm --prefix backend run seed"

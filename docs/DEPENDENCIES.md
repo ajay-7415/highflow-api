@@ -193,6 +193,13 @@ change:
 
 ### Held-back majors — deliberate, tracked by Dependabot
 
+> Enforced by [`scripts/check-deps-fresh.js`](../scripts/check-deps-fresh.js),
+> run weekly by
+> [`.github/workflows/dependency-freshness.yml`](../.github/workflows/dependency-freshness.yml):
+> any direct dependency more than one major behind latest **fails that job**
+> unless its name is in the script's `HELD_BACK` set. Every package in the
+> table below must be in that set, and vice versa.
+
 | Package | Current → Latest | Why it is held |
 | :--- | :--- | :--- |
 | `eslint`, `@eslint/js` | 9 → 10 | ESLint 10 removes the last `.eslintrc` fallbacks and changes rule defaults; needs the flat-config setup re-verified across all three lint targets (ESLint for backend + SDK, Oxlint for frontend). |

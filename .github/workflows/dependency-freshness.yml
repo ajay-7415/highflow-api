@@ -1,0 +1,41 @@
+name: Dependency Freshness
+
+# Dependabot (see .github/dependabot.yml) opens grouped update PRs every Monday.
+# This job is the backstop: once a week it reports how far each direct
+# dependency has drifted from latest, and fails if one is more than a major
+# behind without being on the documented held-back list. Run it by hand from
+# the Actions tab any time with "Run workflow".
+
+on:
+  schedule:
+    - cron: '17 6 * * 1' # Mondays, 06:17 UTC — after Dependabot has run
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  freshness:
+    name: 📈 Direct dependencies vs latest
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 📥 Checkout Code
+        uses: actions/checkout@v4
+
+      - name: 🟢 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: 'npm'
+
+      - name: 📦 Install Workspace Dependencies
+        run: npm ci
+
+      - name: 🔎 Collect npm outdated (all workspaces)
+        # `npm outdated` exits 1 whenever anything is outdated; that is expected
+        # here, so the result is captured rather than gating the step.
+        run: npm outdated --json --workspaces --include-workspace-root > outdated.json || true
+
+      - name: 📊 Check freshness against the held-back policy
+        run: node scripts/check-deps-fresh.js outdated.json

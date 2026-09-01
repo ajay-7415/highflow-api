@@ -81,6 +81,31 @@ If you added or removed a **direct** dependency, add or remove its line in
 [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md) in the same commit —
 `npm run check:deps` fails the build otherwise.
 
+### Keeping dependencies current
+
+Three mechanisms, in increasing time horizon:
+
+| Mechanism | Cadence | What it does |
+| :--- | :--- | :--- |
+| [Dependabot](../.github/dependabot.yml) | Weekly (Mon) | Grouped minor/patch PRs, individual major PRs, across all five manifests plus GitHub Actions and Docker base images. |
+| `dependency-audit` job in [`ci.yml`](../.github/workflows/ci.yml) | Every push / PR | `npm audit --audit-level=high` against the root and each workspace lockfile separately. A high or critical advisory fails the build. |
+| [`dependency-freshness.yml`](../.github/workflows/dependency-freshness.yml) | Weekly (Mon) | `npm outdated` across every workspace, written to the job summary. **Fails** if a direct dependency is more than one major version behind latest and is not on the held-back list. |
+
+The held-back list lives in two places that must agree: the "Held-back majors"
+table in [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md) (with the reason), and
+`HELD_BACK` in [`scripts/check-deps-fresh.js`](../scripts/check-deps-fresh.js)
+(what the workflow enforces). When you adopt a held-back major or add a new
+one, update both in the same commit. Run the check locally against a captured
+report:
+
+```bash
+npm outdated --json --workspaces --include-workspace-root > outdated.json || true
+npm run check:fresh -- outdated.json
+```
+
+Last full local audit: `npm ci && npm audit` at the root and per workspace —
+**0 vulnerabilities** at any severity (2026-09-01).
+
 ## Commits
 
 **Keep commits small, focused and individually reviewable.** Aim for **under
