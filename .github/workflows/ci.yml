@@ -174,3 +174,45 @@ jobs:
           context: ./frontend
           push: false
           tags: highflow-frontend:ci-test
+
+  # ==========================================================================
+  # Infrastructure-as-code gate for infra/ — the AWS ECS Fargate deployment.
+  # Formatting, a provider-schema validate on both the root and the reusable
+  # module, and a Checkov policy scan (documented skips in infra/.checkov.yaml).
+  # ==========================================================================
+  iac:
+    name: 🧱 IaC (Terraform validate + policy scan)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 📥 Checkout Code
+        uses: actions/checkout@v4
+
+      - name: 🏗️ Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.8
+          terraform_wrapper: false
+
+      - name: 🎨 Terraform Formatting
+        run: terraform -chdir=infra fmt -check -recursive -diff
+
+      - name: ✅ Validate Root Configuration
+        run: |
+          terraform -chdir=infra init -backend=false -input=false
+          terraform -chdir=infra validate
+
+      - name: ✅ Validate api-service Module
+        run: |
+          terraform -chdir=infra/modules/api-service init -backend=false -input=false
+          terraform -chdir=infra/modules/api-service validate
+
+      - name: 🐍 Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 🛡️ Checkov Policy Scan
+        run: |
+          pip install --quiet "checkov>=3,<4"
+          checkov --config-file infra/.checkov.yaml
