@@ -27,6 +27,9 @@ module.exports = {
     'src/**/*.ts',
     '!src/server.ts',
     '!src/config/env.config.ts',
+    // Thin `pg.Pool` wrapper with no branching logic; the repository adapters
+    // that use it are covered against pg-mem. Same rationale as server.ts.
+    '!src/infrastructure/database/pg-sql-client.ts',
     '!src/**/*.d.ts',
   ],
   coverageDirectory: 'coverage',

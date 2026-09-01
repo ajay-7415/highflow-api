@@ -29,6 +29,7 @@ export interface EnvConfig {
   RATE_LIMIT_MAX_REQUESTS: number;
   LOG_LEVEL: string;
   ERROR_TRACKING_DSN?: string;
+  DATABASE_URL?: string;
 }
 
 export const envConfig: EnvConfig = {
@@ -62,4 +63,5 @@ export const envConfig: EnvConfig = {
   RATE_LIMIT_MAX_REQUESTS: parseInt(process.env.RATE_LIMIT_MAX_REQUESTS || '1000', 10),
   LOG_LEVEL: process.env.LOG_LEVEL || 'info',
   ERROR_TRACKING_DSN: process.env.ERROR_TRACKING_DSN,
+  DATABASE_URL: process.env.DATABASE_URL,
 };

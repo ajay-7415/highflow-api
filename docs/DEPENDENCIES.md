@@ -57,8 +57,9 @@ other workspaces' dev servers together.
 
 ## `/backend` — `highflow-backend`
 
-Production Express service. Runtime dependencies are kept deliberately small; the
-persistence layer is in-memory behind ports, so there is no database driver here.
+Production Express service. Runtime dependencies are kept deliberately small. The
+default persistence layer is in-memory behind ports; `pg` is present for the
+opt-in Postgres adapters, which are wired only when `DATABASE_URL` is set.
 
 ### Runtime dependencies
 
@@ -72,6 +73,7 @@ persistence layer is in-memory behind ports, so there is no database driver here
 | `tsyringe` | `^4.10.0` | Dependency-injection container that wires ports to adapters. |
 | `reflect-metadata` | `^0.2.2` | Decorator metadata runtime that `tsyringe` requires. |
 | `jsonwebtoken` | `^9.0.3` | Signs and verifies access / refresh JWTs. |
+| `pg` | `^8.23.0` | PostgreSQL driver behind `PgSqlClient`; used only by the opt-in Postgres repository adapters. |
 | `bcryptjs` | `^3.0.3` | Password hashing for the auth module. |
 | `uuid` | `^14.0.2` | Identifiers for events, API keys, DLQ entries. |
 | `pino` | `^10.3.1` | Structured JSON logger. |
@@ -89,11 +91,13 @@ persistence layer is in-memory behind ports, so there is no database driver here
 | `jest` | `^29.7.0` | Test runner. |
 | `ts-jest` | `^29.2.5` | TypeScript transform for Jest. |
 | `supertest` | `^7.0.0` | Drives the real Express app over HTTP in integration tests. |
+| `pg-mem` | `^3.0.14` | In-memory PostgreSQL engine; the Postgres adapters' contract tests run their real SQL against it, offline. |
 | `eslint` | `^9.18.0` | Linter. |
 | `@eslint/js` | `^9.18.0` | ESLint's recommended rule set. |
 | `typescript-eslint` | `^8.20.0` | TypeScript rules and parser for ESLint. |
 | `prettier` | `^3.4.2` | Formatter (`npm run format`). |
 | `@types/node` | `^22.10.2` | Node type definitions, pinned to the runtime line (see policy). |
+| `@types/pg` | `^8.23.1` | Type definitions for `pg`. |
 | `@types/express` | `^5.0.0` | — |
 | `@types/cors` | `^2.8.17` | — |
 | `@types/bcryptjs` | `^2.4.6` | — |
