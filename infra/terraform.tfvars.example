@@ -1,0 +1,30 @@
+# Copy to terraform.tfvars and fill in for your account. terraform.tfvars is
+# git-ignored. Secret *values* never go here — only the ARNs of parameters you
+# have already created in SSM Parameter Store or Secrets Manager.
+
+region             = "us-east-1"
+name               = "highflow-api"
+vpc_id             = "vpc-0123456789abcdef0"
+public_subnet_ids  = ["subnet-aaaaaaaa", "subnet-bbbbbbbb"]
+private_subnet_ids = ["subnet-cccccccc", "subnet-dddddddd"]
+container_image    = "123456789012.dkr.ecr.us-east-1.amazonaws.com/highflow-api:1.1.0"
+certificate_arn    = "arn:aws:acm:us-east-1:123456789012:certificate/00000000-0000-0000-0000-000000000000"
+cors_origins       = "https://dashboard.example.com"
+
+app_secret_arns = {
+  JWT_SECRET         = "arn:aws:ssm:us-east-1:123456789012:parameter/highflow/jwt-secret"
+  JWT_REFRESH_SECRET = "arn:aws:ssm:us-east-1:123456789012:parameter/highflow/jwt-refresh-secret"
+  API_KEY_SECRET     = "arn:aws:ssm:us-east-1:123456789012:parameter/highflow/api-key-secret"
+}
+
+ghl_secret_arns = {
+  GHL_CLIENT_ID      = "arn:aws:ssm:us-east-1:123456789012:parameter/highflow/ghl-client-id"
+  GHL_CLIENT_SECRET  = "arn:aws:ssm:us-east-1:123456789012:parameter/highflow/ghl-client-secret"
+  GHL_WEBHOOK_SECRET = "arn:aws:ssm:us-east-1:123456789012:parameter/highflow/ghl-webhook-secret"
+}
+
+n8n_secret_arns = {
+  N8N_API_KEY        = "arn:aws:ssm:us-east-1:123456789012:parameter/highflow/n8n-api-key"
+  N8N_WEBHOOK_SECRET = "arn:aws:ssm:us-east-1:123456789012:parameter/highflow/n8n-webhook-secret"
+  N8N_BASE_URL       = "arn:aws:ssm:us-east-1:123456789012:parameter/highflow/n8n-base-url"
+}

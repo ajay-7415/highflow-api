@@ -1,0 +1,24 @@
+# Policy scan configuration for the Terraform under infra/.
+#
+#   pip install "checkov>=3,<4"
+#   checkov --config-file infra/.checkov.yaml
+#
+# CI runs exactly this in the `iac` job of .github/workflows/ci.yml.
+directory:
+  - infra
+framework:
+  - terraform
+quiet: true
+compact: true
+download-external-modules: false
+skip-check:
+  # Public HTTPS ingress on the load balancer is a functional requirement:
+  # the API terminates GoHighLevel and n8n webhook deliveries. Narrow
+  # var.alb_ingress_cidrs or front the ALB with CloudFront/WAF to tighten it.
+  - CKV_AWS_260
+  # ALB access logging is opt-in through var.access_logs_bucket so the module
+  # carries no hard S3 dependency. Set the bucket to enable it in production.
+  - CKV_AWS_91
+  # The task security group needs outbound 443 to reach ECR, CloudWatch,
+  # GoHighLevel and n8n; there is no fixed egress CIDR to pin it to.
+  - CKV_AWS_382
