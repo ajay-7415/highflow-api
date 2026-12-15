@@ -12,7 +12,7 @@ Balancer. It is the infrastructure equivalent of the `highflow-api` service in
 | :--- | :--- |
 | Compute | ECS cluster (Container Insights on), Fargate task definition, ECS service with deployment circuit breaker + rollback |
 | Ingress | Application Load Balancer (`drop_invalid_header_fields`, deletion protection), HTTPS listener (TLS 1.3 policy), HTTP→HTTPS redirect, IP target group with `/health` checks, optional WAFv2 Web ACL association (`web_acl_arn`) |
-| Network | Two security groups — ALB (443 from `alb_ingress_cidrs`) and tasks (container port from the ALB SG only, egress 443) |
+| Network | Two security groups — ALB (HTTPS on 443 and HTTP redirects on 80 from `alb_ingress_cidrs`) and tasks (container port from the ALB SG only, egress 443) |
 | Identity | Task execution role (image pull, log write, scoped secret read, log-key decrypt) and an empty task role for the application |
 | Observability | CloudWatch log group encrypted with a customer-managed KMS key (rotation enabled), 365-day retention by default |
 

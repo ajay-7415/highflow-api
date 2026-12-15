@@ -7,9 +7,8 @@
 #
 # Rule suppressions are declared inline in modules/api-service/main.tf with a
 # `checkov:skip=<id>:<reason>` comment on the resource, so the justification
-# sits next to the code it applies to. There are six, all on the KMS key
-# policy (standard account-root policy) and the load balancer (opt-in access
-# logs, caller-supplied WAF Web ACL).
+# sits next to the code it applies to. These cover the KMS key policy,
+# optional load balancer integrations, and the redirect-only HTTP ingress.
 directory:
   - infra
 framework:

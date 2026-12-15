@@ -75,7 +75,7 @@ checkov --config-file infra/.checkov.yaml
 
 ## Security posture
 
-- HTTPS-only listener (TLS 1.3 policy); port 80 redirects to 443.
+- The HTTPS listener applies the TLS 1.3 policy. Port 80 redirects to 443 for the same allowed CIDRs.
 - Tasks run in private subnets, no public IP, reachable only from the ALB SG.
 - Container runs as a non-root user with a read-only root filesystem.
 - Secrets are injected from SSM/Secrets Manager by ARN — never as plaintext
@@ -85,9 +85,6 @@ checkov --config-file infra/.checkov.yaml
 - A WAFv2 Web ACL is associated with the load balancer when `web_acl_arn` is set.
 - ECS deployment circuit breaker rolls back a failed release automatically.
 
-Six Checkov rules are deliberately skipped, each with an inline
-`checkov:skip=<id>:<reason>` comment in
-[`modules/api-service/main.tf`](modules/api-service/main.tf): the three IAM
-findings on the standard account-root KMS key policy, and three on the load
-balancer (opt-in access logs, and a caller-supplied rather than
-module-owned WAF Web ACL). The scan otherwise passes with no failures.
+The inline Checkov exceptions cover the standard account-root KMS key policy,
+optional access logs and a caller-supplied WAF web ACL, and port 80 ingress for
+the redirect listener.
