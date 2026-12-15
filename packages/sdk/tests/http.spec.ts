@@ -179,4 +179,33 @@ describe('HttpClient (Unit)', () => {
     expect(mockFetch).toHaveBeenCalledTimes(2);
     expect(client.getTokens()).toEqual({ token: 'new-access', refreshToken: 'new-refresh' });
   });
+
+  it('shares one refresh between concurrent and late 401 responses', async () => {
+    const unauthorized = () => Response.json({ success: false }, { status: 401 });
+    let completeRefresh!: (response: Response) => void;
+    let completeLateRequest!: (response: Response) => void;
+    const refresh = new Promise<Response>((resolve) => { completeRefresh = resolve; });
+    const lateRequest = new Promise<Response>((resolve) => { completeLateRequest = resolve; });
+    const mockFetch = jest.fn(async (url: string, init: RequestInit) => {
+      if (url.endsWith('/auth/refresh')) return refresh;
+      if ((init.headers as Record<string, string>).Authorization === 'Bearer new-access') {
+        return Response.json({ success: true, data: 'ok' });
+      }
+      return url.endsWith('/late') ? lateRequest : unauthorized();
+    });
+    const client = new HttpClient({
+      token: 'expired', refreshToken: 'old-refresh', autoRefresh: true, fetch: mockFetch as typeof fetch,
+    });
+
+    const first = client.get('/first');
+    const second = client.get('/second');
+    const late = client.get('/late');
+    completeRefresh(Response.json({ success: true, data: {
+      tokens: { accessToken: 'new-access', refreshToken: 'new-refresh', expiresIn: '7d' },
+    } }));
+    await expect(Promise.all([first, second])).resolves.toEqual(['ok', 'ok']);
+    completeLateRequest(unauthorized());
+    await expect(late).resolves.toBe('ok');
+    expect(mockFetch.mock.calls.filter(([url]) => url.endsWith('/auth/refresh'))).toHaveLength(1);
+  });
 });

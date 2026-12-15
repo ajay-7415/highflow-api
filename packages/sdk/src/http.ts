@@ -25,7 +25,8 @@ export class HttpClient {
   private timeoutMs: number;
   private defaultHeaders: Record<string, string>;
   private customFetch: typeof fetch;
-  private isRefreshing = false;
+  private authVersion = 0;
+  private refreshInFlight?: { authVersion: number; result: Promise<boolean> };
 
   constructor(options: HighFlowClientOptions = {}) {
     this.baseUrl = (options.baseUrl || 'http://localhost:4000/api/v1').replace(/\/+$/, '');
@@ -40,6 +41,7 @@ export class HttpClient {
   }
 
   public setToken(token: string, refreshToken?: string): void {
+    this.authVersion++;
     this.token = token;
     if (refreshToken !== undefined) {
       this.refreshToken = refreshToken;
@@ -51,6 +53,7 @@ export class HttpClient {
   }
 
   public clearAuth(): void {
+    this.authVersion++;
     this.token = undefined;
     this.refreshToken = undefined;
     this.apiKey = undefined;
@@ -110,20 +113,31 @@ export class HttpClient {
     }
   }
 
-  private async tryAutoRefresh(): Promise<boolean> {
-    if (!this.autoRefresh || !this.refreshToken || this.isRefreshing) {
-      return false;
+  private async tryAutoRefresh(authVersion: number, refreshToken: string): Promise<boolean> {
+    if (this.refreshInFlight?.authVersion === authVersion) {
+      return this.refreshInFlight.result;
     }
 
-    this.isRefreshing = true;
+    const result = this.refreshCredentials(authVersion, refreshToken);
+    this.refreshInFlight = { authVersion, result };
+    try {
+      return await result;
+    } finally {
+      if (this.refreshInFlight?.result === result) {
+        this.refreshInFlight = undefined;
+      }
+    }
+  }
+
+  private async refreshCredentials(authVersion: number, refreshToken: string): Promise<boolean> {
     try {
       const tokens = await requestTokenRefresh({
         fetchImpl: this.customFetch,
         refreshUrl: this.buildUrl('/auth/refresh'),
-        refreshToken: this.refreshToken,
+        refreshToken,
       });
 
-      if (!tokens) {
+      if (!tokens || this.authVersion !== authVersion) {
         return false;
       }
 
@@ -133,8 +147,6 @@ export class HttpClient {
       return true;
     } catch {
       return false;
-    } finally {
-      this.isRefreshing = false;
     }
   }
 
@@ -147,6 +159,8 @@ export class HttpClient {
     const url = this.buildUrl(path, options?.query);
     const headers = this.headersFor(options);
     const timeout = options?.timeoutMs ?? this.timeoutMs;
+    const authVersion = this.authVersion;
+    const accessToken = this.token;
 
     const init: RequestInit = {
       method,
@@ -157,9 +171,13 @@ export class HttpClient {
     let response = await this.executeFetch(url, init, timeout);
 
     // Handle token expiration & automatic refresh
-    if (response.status === 401 && this.autoRefresh && this.refreshToken && !options?.skipAuth) {
-      const refreshed = await this.tryAutoRefresh();
-      if (refreshed) {
+    if (
+      response.status === 401 && this.autoRefresh && this.refreshToken &&
+      !options?.skipAuth && this.authVersion === authVersion
+    ) {
+      const refreshed = this.token !== accessToken ||
+        await this.tryAutoRefresh(authVersion, this.refreshToken);
+      if (refreshed && this.authVersion === authVersion) {
         // Retry with refreshed token
         const retryHeaders = this.headersFor(options);
         response = await this.executeFetch(url, { ...init, headers: retryHeaders }, timeout);
