@@ -19,7 +19,7 @@ export class GhlWebhookService {
   public async ingestWebhook(
     payload: GhlWebhookPayload,
     signature?: string,
-    rawBody?: string,
+    rawBody?: string | Buffer,
     locationParamId?: string,
   ): Promise<IngestWebhookResult> {
     const locationId = locationParamId || payload.locationId;
@@ -27,8 +27,7 @@ export class GhlWebhookService {
       throw new ValidationError('Location ID is missing in webhook payload');
     }
 
-    // Verify HMAC signature if signature or secret is configured
-    await this.verifySignatureIfConfigured(locationId, signature, rawBody || JSON.stringify(payload));
+    const signatureVerified = await this.verifySignature(locationId, signature, rawBody ?? JSON.stringify(payload));
 
     const eventType = payload.type || 'CustomWebhook';
     const idempotencyKey = this.generateIdempotencyKey(payload, locationId, eventType);
@@ -37,6 +36,7 @@ export class GhlWebhookService {
       return {
         eventId: 'duplicate',
         isDuplicate: true,
+        signatureVerified,
         status: 'IGNORED',
         message: 'Duplicate webhook payload ignored',
       };
@@ -53,21 +53,17 @@ export class GhlWebhookService {
     return {
       eventId: event.id,
       isDuplicate: false,
+      signatureVerified,
       status: 'QUEUED',
       message: `GHL Webhook event ${eventType} accepted and queued for processing`,
     };
   }
 
-  private async verifySignatureIfConfigured(
+  private async verifySignature(
     locationId: string,
-    signature?: string,
-    payloadString = '',
-  ): Promise<void> {
-    // Allow synthetic testing from dashboard simulator
-    if (signature === 'mock_valid_signature_hash') {
-      return;
-    }
-
+    signature: string | undefined,
+    rawBody: string | Buffer,
+  ): Promise<boolean> {
     const location = await this.locationRepo.findByLocationId(locationId);
     const secret = location?.webhookSecret || envConfig.GHL_WEBHOOK_SECRET;
 
@@ -76,12 +72,17 @@ export class GhlWebhookService {
       secret === 'test_ghl_webhook_hmac_secret' ||
       secret === 'your_ghl_webhook_hmac_secret';
 
-    if (!isPlaceholderSecret && signature) {
-      const isValid = CryptoUtils.verifyHmacSignature(payloadString, signature, secret);
-      if (!isValid) {
-        throw new AuthenticationError('Invalid GHL webhook HMAC signature');
+    if (isPlaceholderSecret) {
+      if (envConfig.NODE_ENV === 'production') {
+        throw new AuthenticationError('GHL webhook signing is not configured');
       }
+      return false;
     }
+
+    if (!signature || !CryptoUtils.verifyHmacSignature(rawBody, signature, secret)) {
+      throw new AuthenticationError('Invalid GHL webhook HMAC signature');
+    }
+    return true;
   }
 
   private generateIdempotencyKey(payload: GhlWebhookPayload, locationId: string, eventType: string): string {

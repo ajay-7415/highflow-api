@@ -46,6 +46,12 @@ export const createApp = (): Application => {
   );
 
   // Request parsing & correlation ID
+  app.use(`${envConfig.API_PREFIX}/webhooks/ghl`, express.json({
+    limit: '10mb',
+    verify: (_req, res, body) => {
+      (res as Response).locals.ghlWebhookRawBody = body;
+    },
+  }));
   app.use(express.json({ limit: '10mb' }));
   app.use(express.urlencoded({ extended: true, limit: '10mb' }));
   app.use(requestIdMiddleware);

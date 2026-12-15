@@ -16,7 +16,7 @@ export const PipelineTracker: React.FC<PipelineTrackerProps> = React.memo(
           <div className="step-badge">1</div>
           <div className="step-content">
             <h4>HMAC Signature & Payload Validation</h4>
-            <p>Verifies SHA256 signature and validates schema with Zod</p>
+            <p>Reports whether the API verified the request signature</p>
           </div>
           <div className="step-status">{stepHmac.text}</div>
         </div>
@@ -34,7 +34,7 @@ export const PipelineTracker: React.FC<PipelineTrackerProps> = React.memo(
           <div className="step-badge">3</div>
           <div className="step-content">
             <h4>Async Event Queue Buffering</h4>
-            <p>Publishes event to in-memory bus; returns instant 200 OK</p>
+            <p>The API returns 202 when it accepts a new event for processing</p>
           </div>
           <div className="step-status">{stepQueue.text}</div>
         </div>
@@ -43,7 +43,7 @@ export const PipelineTracker: React.FC<PipelineTrackerProps> = React.memo(
           <div className="step-badge">4</div>
           <div className="step-content">
             <h4>n8n Route Match & Workflow Dispatch</h4>
-            <p>Matches tags and dispatches HTTP POST to n8n webhook</p>
+            <p>The ingestion response does not confirm workflow execution</p>
           </div>
           <div className="step-status">{stepN8n.text}</div>
         </div>

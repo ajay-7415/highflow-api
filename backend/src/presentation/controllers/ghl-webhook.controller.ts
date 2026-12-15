@@ -12,7 +12,7 @@ export class GhlWebhookController {
     const result = await service.ingestWebhook(
       req.body,
       signature,
-      JSON.stringify(req.body),
+      res.locals.ghlWebhookRawBody as Buffer | undefined,
       locationId,
     );
 

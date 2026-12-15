@@ -16,6 +16,23 @@ export interface ApiResponse<T = any> {
   statusCode?: number;
 }
 
+interface WebhookIngestResult {
+  eventId: string;
+  status: 'QUEUED' | 'IGNORED';
+  isDuplicate: boolean;
+  signatureVerified?: boolean;
+}
+
+async function signWebhook(body: string, secret: string): Promise<string> {
+  if (!crypto.subtle) throw new Error('Webhook signing requires HTTPS or localhost.');
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    'raw', encoder.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'],
+  );
+  const signature = await crypto.subtle.sign('HMAC', key, encoder.encode(body));
+  return Array.from(new Uint8Array(signature), (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
 export const apiClient = {
   async getHealth(signal?: AbortSignal): Promise<number | null> {
     try {
@@ -60,27 +77,22 @@ export const apiClient = {
     return data.totalDlqEvents;
   },
 
-  async sendGhlWebhook(
-    locationId: string,
-    payload: Record<string, any>,
-    signature = 'mock_valid_signature_hash',
-  ): Promise<{ res: Response; data: any }> {
-    const url = getUrl(`/api/v1/webhooks/ghl/${encodeURIComponent(locationId)}`);
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-GHL-Signature': signature,
-      },
-      body: JSON.stringify(payload),
-    });
-    let data: any;
+  async sendGhlWebhook(locationId: string, payload: Record<string, unknown>, signingSecret?: string) {
+    const url = getUrl('/api/v1/webhooks/ghl/' + encodeURIComponent(locationId));
+    const body = JSON.stringify(payload);
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (signingSecret) headers['X-GHL-Signature'] = await signWebhook(body, signingSecret);
+
+    const start = performance.now();
+    const res = await fetch(url, { method: 'POST', headers, body });
+    const raw = await res.text();
+    const elapsedMs = Math.round(performance.now() - start);
+    let data: ApiResponse<WebhookIngestResult>;
     try {
-      data = await res.json();
+      data = JSON.parse(raw) ?? { success: false, message: 'Empty webhook response' };
     } catch {
-      const text = await res.text().catch(() => '');
-      data = { success: res.ok, message: text || res.statusText };
+      data = { success: false, message: raw || res.statusText };
     }
-    return { res, data };
+    return { res, data, elapsedMs };
   },
 };

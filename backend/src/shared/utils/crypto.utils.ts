@@ -23,19 +23,11 @@ export class CryptoUtils {
   }
 
   static verifyHmacSignature(payload: string | Buffer, signature: string, secret: string): boolean {
-    const computedSignature = crypto
-      .createHmac('sha256', secret)
-      .update(payload)
-      .digest('hex');
-    
-    if (computedSignature.length !== signature.length) {
+    if (signature.length !== 64 || !/^[0-9a-f]+$/i.test(signature)) {
       return false;
     }
-    
-    return crypto.timingSafeEqual(
-      Buffer.from(computedSignature, 'utf-8'),
-      Buffer.from(signature, 'utf-8'),
-    );
+    const computedSignature = crypto.createHmac('sha256', secret).update(payload).digest();
+    return crypto.timingSafeEqual(computedSignature, Buffer.from(signature, 'hex'));
   }
 
   static generateHmacSignature(payload: string | Buffer, secret: string): string {

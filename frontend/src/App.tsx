@@ -64,6 +64,7 @@ export function App() {
             locationId={simulator.locationId}
             eventType={simulator.eventType}
             jsonText={simulator.jsonText}
+            signingSecret={simulator.signingSecret}
             isSubmitting={simulator.isSubmitting}
             stepHmac={simulator.stepHmac}
             stepIdem={simulator.stepIdem}
@@ -77,6 +78,7 @@ export function App() {
             onLocationIdChange={simulator.setLocationId}
             onEventTypeChange={simulator.setEventType}
             onJsonTextChange={simulator.setJsonText}
+            onSigningSecretChange={simulator.setSigningSecret}
             onFireWebhook={simulator.fireWebhook}
           />
         )}

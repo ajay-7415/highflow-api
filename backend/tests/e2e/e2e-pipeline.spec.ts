@@ -131,12 +131,14 @@ describe('HighFlow Complete Agency E2E Pipeline (End-to-End)', () => {
       timestamp: '2026-08-29T12:00:00.000Z',
     };
 
-    // First submission
-    const first = await request(app).post('/api/v1/webhooks/ghl').send(payload);
+    const signature = CryptoUtils.generateHmacSignature(JSON.stringify(payload), webhookSecret);
+    const first = await request(app).post('/api/v1/webhooks/ghl')
+      .set('X-GHL-Signature', signature).send(payload);
     expect(first.status).toBe(202);
 
     // Immediate second submission (rapid duplicate click)
-    const second = await request(app).post('/api/v1/webhooks/ghl').send(payload);
+    const second = await request(app).post('/api/v1/webhooks/ghl')
+      .set('X-GHL-Signature', signature).send(payload);
     expect(second.status).toBe(200);
     expect(second.body.data.status).toBe('IGNORED');
     expect(second.body.data.isDuplicate).toBe(true);

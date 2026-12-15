@@ -9,6 +9,7 @@ interface WebhookSimulatorTabProps {
   locationId: string;
   eventType: string;
   jsonText: string;
+  signingSecret: string;
   isSubmitting: boolean;
   stepHmac: PipelineStep;
   stepIdem: PipelineStep;
@@ -22,6 +23,7 @@ interface WebhookSimulatorTabProps {
   onLocationIdChange: (val: string) => void;
   onEventTypeChange: (val: string) => void;
   onJsonTextChange: (val: string) => void;
+  onSigningSecretChange: (val: string) => void;
   onFireWebhook: (isDuplicateTest?: boolean) => void;
 }
 
@@ -31,6 +33,7 @@ export const WebhookSimulatorTab: React.FC<WebhookSimulatorTabProps> = React.mem
     locationId,
     eventType,
     jsonText,
+    signingSecret,
     isSubmitting,
     stepHmac,
     stepIdem,
@@ -44,6 +47,7 @@ export const WebhookSimulatorTab: React.FC<WebhookSimulatorTabProps> = React.mem
     onLocationIdChange,
     onEventTypeChange,
     onJsonTextChange,
+    onSigningSecretChange,
     onFireWebhook,
   }) => {
     return (
@@ -53,7 +57,7 @@ export const WebhookSimulatorTab: React.FC<WebhookSimulatorTabProps> = React.mem
           <div className="panel-header">
             <h2>⚡ GHL Webhook Dispatcher</h2>
             <p className="panel-desc">
-              Test live webhook ingestion, HMAC check, and n8n dispatch in real time.
+              Submit a webhook and inspect the API?s ingestion and queue response.
             </p>
           </div>
 
@@ -96,6 +100,19 @@ export const WebhookSimulatorTab: React.FC<WebhookSimulatorTabProps> = React.mem
             />
           </div>
 
+          <div className="form-group">
+            <label htmlFor="webhook-signing-secret">Webhook signing secret</label>
+            <input
+              id="webhook-signing-secret"
+              type="password"
+              className="input-text"
+              autoComplete="off"
+              value={signingSecret}
+              onChange={(e) => onSigningSecretChange(e.target.value)}
+              placeholder="Required when server signing is configured"
+            />
+          </div>
+
           <div className="action-bar">
             <button
               type="button"
@@ -119,8 +136,8 @@ export const WebhookSimulatorTab: React.FC<WebhookSimulatorTabProps> = React.mem
         {/* Right Panel: Execution Telemetry */}
         <div className="panel">
           <div className="panel-header">
-            <h2>📊 Real-Time Execution Pipeline</h2>
-            <p className="panel-desc">Visual execution steps and server telemetry.</p>
+            <h2>📊 Webhook Ingestion Status</h2>
+            <p className="panel-desc">Status from the API response. Workflow dispatch runs asynchronously.</p>
           </div>
 
           <PipelineTracker
