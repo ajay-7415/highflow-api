@@ -6,7 +6,7 @@
   <img src="https://img.shields.io/badge/React-19.x-blue.svg" alt="React 19" />
   <img src="https://img.shields.io/badge/TypeScript-5.7-blue.svg" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Architecture-Clean%20%2F%20Hexagonal-orange.svg" alt="Architecture" />
-  <img src="https://img.shields.io/badge/Tests-209%20passing-brightgreen.svg" alt="Tests" />
+  <img src="https://img.shields.io/badge/Tests-216%20passing-brightgreen.svg" alt="Tests" />
   <img src="https://img.shields.io/badge/Coverage-90%25%20statements-brightgreen.svg" alt="Coverage" />
   <img src="https://img.shields.io/badge/Tests-offline%20%7C%20no%20credentials-informational.svg" alt="Offline tests" />
   <img src="https://img.shields.io/badge/Deploy-Render%20%7C%20Railway%20%7C%20Docker-blueviolet.svg" alt="Deploy" />
@@ -91,7 +91,7 @@ highflow-api/
 ├── packages/
 │   └── sdk/                  # Official TypeScript/JavaScript Client SDK (@highflow/sdk)
 │       ├── src/              # Type-safe client, HMAC crypto utils & resource managers
-│       ├── tests/            # 78 tests covering every client method
+│       ├── tests/            # 80 tests covering every client method
 │       └── package.json      # Dual CJS/ESM zero-dependency package
 ├── workflows/                # Ready-to-import n8n workflow blueprints
 ├── infra/                    # Terraform: AWS ECS Fargate deployment for the API
@@ -348,7 +348,7 @@ HighFlow is 100% turnkey deployment-ready for immediate buyer testing and produc
 
 ## 🧪 Testing & Quality Assurance
 
-**209 tests across 46 suites. One command, zero setup:**
+**216 tests across 46 suites. One command, zero setup:**
 
 ```bash
 npm test
@@ -394,7 +394,7 @@ starts needing one, the build breaks rather than quietly passing.
 ### The full command set
 
 ```bash
-npm test                 # all 209 tests, backend + SDK          (~30s)
+npm test                 # all 216 tests, backend + SDK          (~30s)
 npm run test:ci          # the same suites, coverage thresholds enforced
 npm run test:backend     # backend only
 npm run test:sdk         # SDK only
