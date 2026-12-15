@@ -13,7 +13,7 @@ export const DlqTab: React.FC<DlqTabProps> = React.memo(({ count, isLoading, err
       <div>
         <h2>Dead-Letter Queue</h2>
         <p className="panel-desc">
-          Administrator access is required to inspect, retry, or purge individual events in Swagger.
+          Use Swagger with administrator access to inspect or retry events and purge the queue.
         </p>
       </div>
       <button type="button" className="btn btn-secondary" disabled={isLoading} onClick={onRefresh}>

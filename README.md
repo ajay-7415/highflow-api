@@ -6,7 +6,7 @@
   <img src="https://img.shields.io/badge/React-19.x-blue.svg" alt="React 19" />
   <img src="https://img.shields.io/badge/TypeScript-5.7-blue.svg" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Architecture-Clean%20%2F%20Hexagonal-orange.svg" alt="Architecture" />
-  <img src="https://img.shields.io/badge/Tests-221%20passing-brightgreen.svg" alt="Tests" />
+  <img src="https://img.shields.io/badge/Tests-223%20passing-brightgreen.svg" alt="Tests" />
   <img src="https://img.shields.io/badge/Coverage-90%25%20statements-brightgreen.svg" alt="Coverage" />
   <img src="https://img.shields.io/badge/Tests-offline%20%7C%20no%20credentials-informational.svg" alt="Offline tests" />
   <img src="https://img.shields.io/badge/Deploy-Render%20%7C%20Railway%20%7C%20Docker-blueviolet.svg" alt="Deploy" />
@@ -26,9 +26,9 @@
 HighFlow API is a production-grade, enterprise-ready Backend Integration & Workflow Middleware connecting **GoHighLevel (GHL v2 API)** with **n8n Automation Workflows**, providing bi-directional webhook orchestration, lead qualification pipelines, CRM sync, retry/dead-letter queues, and pre-built workflow templates.
 
 
-HighFlow API is a production-grade webhook middleware and automation engine connecting GoHighLevel CRM with n8n workflows. It solves the critical enterprise challenges of zero data loss, HMAC security verification, deduplication of webhook retries, and dead-letter queue recovery with exponential backoff.
+HighFlow API connects GoHighLevel CRM with n8n workflows. It verifies webhook signatures, deduplicates retries, and queues failed events for retry or dead-letter recovery. The event queue and dead-letter records are held in memory and are lost when the API process restarts.
 
-Built in TypeScript on a clean/hexagonal architecture: real-time SSE event streaming, circuit-breaker resilience around every outbound call, HMAC verification on both webhook directions, and a retry/dead-letter queue with exponential backoff.
+The TypeScript API includes server-sent events, circuit breakers for external integrations, and a dead-letter queue with exponential backoff.
 
 **A note on persistence.** State lives in memory by default. Each repository in `backend/src/infrastructure/repositories` is an in-memory adapter implementing a port declared in `backend/src/domain/repositories`, so the service boots, tests and demos with zero infrastructure — and does not survive a restart. Setting `DATABASE_URL` moves persistence onto PostgreSQL one aggregate at a time, through the `ISqlClient` seam, with nothing above the port layer changing; the user repository is ported already. The full pattern, the enable steps and the checklist for the remaining aggregates are in [`docs/PERSISTENCE.md`](docs/PERSISTENCE.md). The Postgres container in `docker-compose.yml` backs n8n today and is the natural local target.
 
@@ -47,7 +47,7 @@ Built in TypeScript on a clean/hexagonal architecture: real-time SSE event strea
   - Contact synchronization, tags, custom fields, and pipeline opportunities.
   - Outbound conversational SMS dispatching.
 - **Resilient Webhook Receiver**:
-  - Universal HMAC-SHA256 signature verification & timestamp validation.
+  - HMAC-SHA256 verification over the original GHL request body.
   - Idempotency deduplication cache preventing double-processing.
 - **Event Bus, Retry Queue & Dead-Letter Queue (DLQ)**:
   - Continuous background Queue Worker with exponential backoff + jitter and zero-data-loss graceful shutdown.
@@ -333,8 +333,8 @@ HighFlow is 100% turnkey deployment-ready for immediate buyer testing and produc
 | `POST` | `/api/v1/ghl/contacts/sync` | Sync contact with GHL CRM | JWT (Admin/Operator) |
 | `POST` | `/api/v1/ghl/opportunities` | Create pipeline opportunity | JWT (Admin/Operator) |
 | `POST` | `/api/v1/ghl/messages/sms` | Send conversational SMS | JWT (Admin/Operator) |
-| `POST` | `/api/v1/webhooks/ghl` | Ingest GHL webhook event | HMAC / Public |
-| `POST` | `/api/v1/webhooks/ghl/:locationId`| Location webhook endpoint | HMAC / Public |
+| `POST` | `/api/v1/webhooks/ghl` | Ingest GHL webhook event | HMAC in production |
+| `POST` | `/api/v1/webhooks/ghl/:locationId`| Location webhook endpoint | HMAC in production |
 | `POST` | `/api/v1/n8n/routes` | Register workflow route | JWT (Admin/Operator) |
 | `GET` | `/api/v1/n8n/routes` | List workflow routes | JWT |
 | `GET` | `/api/v1/n8n/executions` | List workflow execution logs | JWT |
@@ -348,7 +348,7 @@ HighFlow is 100% turnkey deployment-ready for immediate buyer testing and produc
 
 ## 🧪 Testing & Quality Assurance
 
-**221 tests across 46 suites. One command, zero setup:**
+**223 tests across 46 suites. One command, zero setup:**
 
 ```bash
 npm test
@@ -394,7 +394,7 @@ starts needing one, the build breaks rather than quietly passing.
 ### The full command set
 
 ```bash
-npm test                 # all 221 tests, backend + SDK          (~30s)
+npm test                 # all 223 tests, backend + SDK          (~30s)
 npm run test:ci          # the same suites, coverage thresholds enforced
 npm run test:backend     # backend only
 npm run test:sdk         # SDK only
