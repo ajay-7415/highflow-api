@@ -6,11 +6,12 @@
  * policy is enforced and not just written down.
  *
  * Input is the JSON that `npm outdated --json` prints. `npm outdated` exits
- * non-zero whenever anything is outdated, so the workflow captures its output
- * with `|| true` and hands the file to this script:
+ * with status 1 when it finds outdated packages, so the workflow captures its
+ * output and exit status for this script to validate:
  *
- *   npm outdated --json > outdated.json || true
- *   node scripts/check-deps-fresh.js outdated.json
+ *   status=0
+ *   npm outdated --json > outdated.json || status=$?
+ *   node scripts/check-deps-fresh.js outdated.json "$status"
  *
  * Run weekly by .github/workflows/dependency-freshness.yml, which also writes
  * the table to the job summary. Not part of `npm run verify`: it needs the
@@ -41,30 +42,54 @@ const majorOf = (version) => {
   return match ? Number(match[1]) : null;
 };
 
-const file = process.argv[2];
+const [file, npmStatus] = process.argv.slice(2);
 if (!file) {
-  console.error('usage: node scripts/check-deps-fresh.js <npm-outdated-json-file>');
+  console.error('usage: node scripts/check-deps-fresh.js <npm-outdated-json-file> [npm-exit-status]');
   process.exit(2);
 }
 
-let report = {};
+if (npmStatus !== undefined && npmStatus !== '0' && npmStatus !== '1') {
+  console.error(`npm outdated failed with exit status ${npmStatus}.`);
+  process.exit(2);
+}
+
+let report;
 try {
-  const raw = fs.readFileSync(file, 'utf8').trim();
-  report = raw ? JSON.parse(raw) : {};
+  report = JSON.parse(fs.readFileSync(file, 'utf8'));
+  if (!report || typeof report !== 'object' || Array.isArray(report)) {
+    throw new Error('expected an object keyed by package name');
+  }
 } catch (err) {
   console.error(`Could not read or parse ${file}: ${err.message}`);
   process.exit(2);
 }
 
+if (typeof report.error?.code === 'string') {
+  console.error(`npm outdated failed: ${report.error.code}`);
+  if (report.error.summary) console.error(report.error.summary);
+  process.exit(2);
+}
+
+const packages = Object.entries(report);
+if (npmStatus === '1' && packages.length === 0) {
+  console.error('npm outdated exited with status 1 without reporting any outdated packages.');
+  process.exit(2);
+}
+
 /** `npm outdated --json` maps a name to an object, or to an array of them. */
 const rows = [];
-for (const [name, value] of Object.entries(report)) {
-  for (const entry of Array.isArray(value) ? value : [value]) {
-    const currentMajor = majorOf(entry.current);
-    const latestMajor = majorOf(entry.latest);
-    if (currentMajor === null || latestMajor === null) continue;
+for (const [name, value] of packages) {
+  const entries = Array.isArray(value) ? value : [value];
+  if (!entries.length || entries.some((entry) => majorOf(entry?.latest) === null)) {
+    console.error(`Invalid npm outdated record for ${name}: latest version is missing or invalid.`);
+    process.exit(2);
+  }
 
-    const behind = latestMajor - currentMajor;
+  for (const entry of entries) {
+    const currentMajor = majorOf(entry.current);
+    if (currentMajor === null) continue;
+
+    const behind = majorOf(entry.latest) - currentMajor;
     rows.push({
       name,
       location: entry.dependent || entry.workspace || 'root',

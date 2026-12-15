@@ -32,10 +32,8 @@ jobs:
       - name: 📦 Install Workspace Dependencies
         run: npm ci
 
-      - name: 🔎 Collect npm outdated (all workspaces)
-        # `npm outdated` exits 1 whenever anything is outdated; that is expected
-        # here, so the result is captured rather than gating the step.
-        run: npm outdated --json --workspaces --include-workspace-root > outdated.json || true
-
       - name: 📊 Check freshness against the held-back policy
-        run: node scripts/check-deps-fresh.js outdated.json
+        run: |
+          status=0
+          npm outdated --json --workspaces --include-workspace-root > outdated.json || status=$?
+          node scripts/check-deps-fresh.js outdated.json "$status"
