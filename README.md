@@ -217,6 +217,8 @@ Populate the system with realistic sample GHL sub-accounts, active n8n routes, a
 npm run seed
 ```
 
+The demo seed requires in-memory mode with `DATABASE_URL` unset. Re-running the seed preserves an existing demo user.
+
 ### 5. Run Development Servers
 
 Run both Backend API (`:4000`) and Frontend Dashboard (`:3000`) concurrently:

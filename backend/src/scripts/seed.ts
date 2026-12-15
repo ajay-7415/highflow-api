@@ -1,5 +1,6 @@
 import 'reflect-metadata';
 import { container } from '../config/container';
+import { envConfig } from '../config/env.config';
 import { IUserRepository } from '../domain/repositories/user.repository.interface';
 import { IGhlLocationRepository } from '../domain/repositories/ghl-location.repository.interface';
 import { IWorkflowRouteRepository } from '../domain/repositories/workflow-route.repository.interface';
@@ -21,6 +22,10 @@ export async function seedDatabase(): Promise<{
   eventsCount: number;
   dlqCount: number;
 }> {
+  if (envConfig.DATABASE_URL) {
+    throw new Error('Demo seeding requires in-memory mode. Unset DATABASE_URL to run it locally.');
+  }
+
   const userRepo = container.resolve<IUserRepository>('IUserRepository');
   const locationRepo = container.resolve<IGhlLocationRepository>('IGhlLocationRepository');
   const routeRepo = container.resolve<IWorkflowRouteRepository>('IWorkflowRouteRepository');
@@ -39,7 +44,7 @@ export async function seedDatabase(): Promise<{
     createdAt: new Date(),
     updatedAt: new Date(),
   });
-  await userRepo.save(adminUser);
+  const userCreated = await userRepo.create(adminUser);
 
   // 2. Seed GoHighLevel Sub-Account Locations
   const locationsData = demoLocations();
@@ -96,7 +101,7 @@ export async function seedDatabase(): Promise<{
   AppLogger.info('✨ HighFlow sample demo database successfully seeded!');
 
   return {
-    usersCount: 1,
+    usersCount: Number(userCreated),
     locationsCount: locationsData.length,
     routesCount: routesData.length,
     eventsCount: 2,
