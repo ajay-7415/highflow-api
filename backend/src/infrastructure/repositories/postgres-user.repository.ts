@@ -63,6 +63,17 @@ export class PostgresUserRepository implements IUserRepository {
     return this.upsert(user);
   }
 
+  async create(user: User): Promise<boolean> {
+    const { rows } = await this.sql.query<{ id: string }>(
+      `INSERT INTO users (${COLUMNS})
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+       ON CONFLICT DO NOTHING
+       RETURNING id`,
+      this.values(user),
+    );
+    return rows.length > 0;
+  }
+
   async update(user: User): Promise<User> {
     return this.upsert(user);
   }
@@ -86,18 +97,22 @@ export class PostgresUserRepository implements IUserRepository {
          is_active = EXCLUDED.is_active,
          refresh_token_hash = EXCLUDED.refresh_token_hash,
          updated_at = EXCLUDED.updated_at`,
-      [
-        user.id,
-        user.email,
-        user.passwordHash,
-        user.name,
-        user.role,
-        user.isActive,
-        user.refreshTokenHash ?? null,
-        user.createdAt,
-        user.updatedAt,
-      ],
+      this.values(user),
     );
     return user;
+  }
+
+  private values(user: User): readonly unknown[] {
+    return [
+      user.id,
+      user.email,
+      user.passwordHash,
+      user.name,
+      user.role,
+      user.isActive,
+      user.refreshTokenHash ?? null,
+      user.createdAt,
+      user.updatedAt,
+    ];
   }
 }

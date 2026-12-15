@@ -11,6 +11,18 @@ export class InMemoryUserRepository implements IUserRepository {
   }
 
   async findByEmail(email: string): Promise<User | null> {
+    return this.findMatchingEmail(email);
+  }
+
+  async create(user: User): Promise<boolean> {
+    if (this.users.has(user.id) || this.findMatchingEmail(user.email)) {
+      return false;
+    }
+    this.users.set(user.id, user);
+    return true;
+  }
+
+  private findMatchingEmail(email: string): User | null {
     const normalizedEmail = email.toLowerCase().trim();
     for (const user of this.users.values()) {
       if (user.email.toLowerCase() === normalizedEmail) {

@@ -26,6 +26,17 @@ describe('Auth Endpoints (Integration)', () => {
     expect(res.body.data.tokens.accessToken).toBeDefined();
   });
 
+  it('POST /api/v1/auth/register should return 409 for the losing concurrent signup', async () => {
+    const signup = { email: 'john.doe@example.com', password: 'Password123!@#', name: 'John Doe' };
+    const responses = await Promise.all([
+      request(app).post('/api/v1/auth/register').send(signup),
+      request(app).post('/api/v1/auth/register').send({ ...signup, email: signup.email.toUpperCase() }),
+    ]);
+
+    expect(responses.map((res) => res.status).sort()).toEqual([201, 409]);
+    expect(responses.find((res) => res.status === 409)?.body.message).toMatch(/email address already exists/);
+  });
+
   it('POST /api/v1/auth/register should fail on weak password', async () => {
     const res = await request(app)
       .post('/api/v1/auth/register')

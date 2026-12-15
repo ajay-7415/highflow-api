@@ -95,6 +95,16 @@ describe('PostgresUserRepository (against pg-mem)', () => {
     expect(await repo.count()).toBe(2);
   });
 
+  it('inserts one user when concurrent signups use the same email', async () => {
+    const { repo } = makeRepo();
+    const created = await Promise.all([
+      repo.create(buildUser()),
+      repo.create(buildUser({ id: 'usr_2' })),
+    ]);
+    expect(created.filter(Boolean)).toHaveLength(1);
+    expect(await repo.count()).toBe(1);
+  });
+
   it('upserts on a repeated id instead of creating a duplicate', async () => {
     const { repo } = makeRepo();
     await repo.save(buildUser({ name: 'Alex Doe' }));

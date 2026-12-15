@@ -44,7 +44,9 @@ export class AuthService {
     const refreshHash = crypto.createHash('sha256').update(tokens.refreshToken).digest('hex');
     user.updateRefreshToken(refreshHash);
 
-    await this.userRepository.save(user);
+    if (!(await this.userRepository.create(user))) {
+      throw new ConflictError('A user with this email address already exists');
+    }
 
     return {
       user: {
