@@ -153,4 +153,30 @@ describe('HttpClient (Unit)', () => {
       expiresIn: '7d',
     });
   });
+
+  it('preserves the original auth error when the refresh callback throws', async () => {
+    const mockFetch = jest.fn()
+      .mockResolvedValueOnce(Response.json({ success: false, message: 'Token expired' }, { status: 401 }))
+      .mockResolvedValueOnce(Response.json({
+        success: true,
+        data: { tokens: { accessToken: 'new-access', refreshToken: 'new-refresh', expiresIn: '7d' } },
+      }));
+    const client = new HttpClient({
+      token: 'expired-token',
+      refreshToken: 'valid-refresh-token',
+      autoRefresh: true,
+      onTokenRefresh: () => {
+        throw new Error('Callback failed');
+      },
+      fetch: mockFetch,
+    });
+
+    await expect(client.get('/protected')).rejects.toMatchObject({
+      name: 'HighFlowAuthError',
+      message: 'Token expired',
+      statusCode: 401,
+    });
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+    expect(client.getTokens()).toEqual({ token: 'new-access', refreshToken: 'new-refresh' });
+  });
 });

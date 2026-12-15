@@ -131,6 +131,8 @@ export class HttpClient {
       this.refreshToken = tokens.refreshToken;
       this.onTokenRefresh?.(tokens);
       return true;
+    } catch {
+      return false;
     } finally {
       this.isRefreshing = false;
     }
