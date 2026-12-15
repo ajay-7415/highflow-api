@@ -93,6 +93,14 @@ describe('requestTokenRefresh', () => {
     expect(await requestTokenRefresh(params(fetchImpl))).toBeNull();
   });
 
+  it('rejects incomplete tokens in a successful response', async () => {
+    const fetchImpl = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ success: true, data: { tokens: { accessToken: 'new-access' } } }),
+    });
+    await expect(requestTokenRefresh(params(fetchImpl))).resolves.toBeNull();
+  });
+
   it('returns null instead of throwing when the request fails', async () => {
     const fetchImpl = jest.fn().mockRejectedValue(new Error('network down'));
 

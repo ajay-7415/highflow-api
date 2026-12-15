@@ -1,4 +1,5 @@
 import { HttpClient } from '../http';
+import { readRefreshTokens } from '../auth-refresh';
 import {
   AuthResponse,
   LoginRequest,
@@ -52,14 +53,16 @@ export class AuthResource {
       throw new Error('No refresh token provided or stored in client');
     }
     const payload: RefreshTokenRequest = { refreshToken: token };
-    const res = await this.http.post<RefreshTokenResponse>('/auth/refresh', payload, {
+    const res = await this.http.post<unknown>('/auth/refresh', payload, {
       ...options,
       skipAuth: true,
     });
-    if (res?.accessToken) {
-      this.http.setToken(res.accessToken, res.refreshToken);
+    const tokens = readRefreshTokens(res);
+    if (!tokens) {
+      throw new Error('Invalid token refresh response');
     }
-    return res;
+    this.http.setToken(tokens.accessToken, tokens.refreshToken);
+    return tokens;
   }
 
   /**

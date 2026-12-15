@@ -1,14 +1,27 @@
 import { ApiResponseEnvelope, RequestOptions } from './types/common';
+import { AuthTokens } from './types/auth';
 
 export interface AuthCredentials {
   token?: string;
   apiKey?: string;
 }
 
-export interface TokenRefreshResult {
-  accessToken: string;
-  refreshToken: string;
-  expiresIn: string;
+export function readRefreshTokens(data: unknown): AuthTokens | null {
+  const tokens = data && typeof data === 'object' && 'tokens' in data ? data.tokens : data;
+  if (!tokens || typeof tokens !== 'object') {
+    return null;
+  }
+
+  const { accessToken, refreshToken, expiresIn } = tokens as Partial<AuthTokens>;
+  if (
+    typeof accessToken !== 'string' || !accessToken ||
+    typeof refreshToken !== 'string' || !refreshToken ||
+    typeof expiresIn !== 'string' || !expiresIn
+  ) {
+    return null;
+  }
+
+  return { accessToken, refreshToken, expiresIn };
 }
 
 /**
@@ -52,7 +65,7 @@ export async function requestTokenRefresh(params: {
   fetchImpl: typeof fetch;
   refreshUrl: string;
   refreshToken: string;
-}): Promise<TokenRefreshResult | null> {
+}): Promise<AuthTokens | null> {
   const { fetchImpl, refreshUrl, refreshToken } = params;
 
   try {
@@ -69,8 +82,8 @@ export async function requestTokenRefresh(params: {
       return null;
     }
 
-    const body = (await response.json()) as ApiResponseEnvelope<TokenRefreshResult>;
-    return body.success && body.data ? body.data : null;
+    const body = (await response.json()) as ApiResponseEnvelope<unknown>;
+    return body.success ? readRefreshTokens(body.data) : null;
   } catch {
     return null;
   }

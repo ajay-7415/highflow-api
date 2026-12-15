@@ -69,6 +69,25 @@ describe('@highflow/sdk Live Server Integration (E2E)', () => {
     expect(profile.name).toBe('SDK Test User');
   });
 
+  it('SDK E2E: should refresh credentials manually and retry a 401 automatically', async () => {
+    const autoRefreshClient = new HighFlowClient({
+      baseUrl: `http://127.0.0.1:${port}/api/v1`,
+      autoRefresh: true,
+    });
+    await autoRefreshClient.auth.register({
+      email: 'sdk.refresh@agency.com',
+      password: 'StrongPassword123!',
+      name: 'SDK Refresh User',
+    });
+
+    const tokens = await autoRefreshClient.auth.refreshToken();
+    expect(tokens.accessToken).toEqual(expect.any(String));
+    expect(tokens.refreshToken).toEqual(expect.any(String));
+    autoRefreshClient.setToken('invalid-access-token', tokens.refreshToken);
+
+    await expect(autoRefreshClient.auth.me()).resolves.toMatchObject({ name: 'SDK Refresh User' });
+  });
+
   it('SDK E2E: should generate scoped API key and list active keys', async () => {
     const key = await client.apiKeys.create({
       name: 'AI Agent Backend',
