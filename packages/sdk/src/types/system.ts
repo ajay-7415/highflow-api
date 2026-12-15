@@ -1,8 +1,19 @@
+export interface QueueWorkerStats {
+  isRunning: boolean;
+  isDraining: boolean;
+  totalProcessed: number;
+  totalFailed: number;
+  lastPollTime: string | null;
+  uptimeSeconds: number;
+}
+
 export interface HealthResponse {
-  status: string;
+  status: 'UP';
   uptime: number;
   timestamp: string;
-  version?: string;
+  service: string;
+  environment: string;
+  worker: QueueWorkerStats | null;
 }
 
 export interface ReadinessMemoryStats {
@@ -12,15 +23,15 @@ export interface ReadinessMemoryStats {
 }
 
 export interface ReadinessQueueStats {
-  depth: number;
-  workerActive: boolean;
+  dlqEntries: number;
+  worker: QueueWorkerStats | null;
 }
 
 export interface ReadinessResponse {
-  status: string;
+  status: 'READY';
   timestamp: string;
-  uptimeSeconds: number;
+  service: string;
+  environment: string;
   memory: ReadinessMemoryStats;
   queue: ReadinessQueueStats;
-  circuitBreakers?: Record<string, string>;
 }

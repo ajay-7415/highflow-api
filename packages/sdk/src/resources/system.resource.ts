@@ -15,7 +15,7 @@ export class SystemResource {
   }
 
   /**
-   * Check deep service readiness diagnostics probe (memory, queue depth, worker state).
+   * Check service readiness and read memory, DLQ count, and worker diagnostics.
    */
   async ready(options?: RequestOptions): Promise<ReadinessResponse> {
     return this.http.get<ReadinessResponse>('/ready', {

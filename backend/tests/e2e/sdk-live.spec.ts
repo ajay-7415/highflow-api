@@ -49,9 +49,10 @@ describe('@highflow/sdk Live Server Integration (E2E)', () => {
     expect(typeof health.uptime).toBe('number');
 
     const ready = await client.system.ready();
-    expect(ready.status.toUpperCase()).toBe('READY');
+    expect(ready.status).toBe('READY');
     expect(ready.memory).toBeDefined();
-    expect(ready.queue).toBeDefined();
+    expect(typeof ready.queue.dlqEntries).toBe('number');
+    expect(typeof ready.queue.worker?.isRunning).toBe('boolean');
   });
 
   it('SDK E2E: should register user and authenticate via SDK', async () => {
