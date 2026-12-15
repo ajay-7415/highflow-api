@@ -4,7 +4,7 @@ export interface RegisterDto {
   email: string;
   password: string;
   name: string;
-  role?: UserRole;
+  role?: Exclude<UserRole, 'ADMIN'>;
 }
 
 export interface LoginDto {

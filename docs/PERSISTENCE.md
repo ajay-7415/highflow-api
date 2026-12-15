@@ -49,6 +49,22 @@ npm start
 `docker-compose.yml` already runs a PostgreSQL container (it backs n8n today);
 pointing `DATABASE_URL` at it is the natural local setup.
 
+### Administrator provisioning
+
+Public registration creates operators or viewers. For a Postgres deployment,
+a trusted database operator can promote a verified account from a `psql`
+session connected to the application database:
+
+```sql
+\set admin_email 'approved-admin@example.com'
+UPDATE users
+SET role = 'ADMIN', updated_at = NOW()
+WHERE email = LOWER(:'admin_email') AND is_active
+RETURNING email, role;
+```
+
+The administrator signs in again to receive tokens with the new role.
+
 ## Status
 
 | Aggregate | Port | In-memory | Postgres adapter |

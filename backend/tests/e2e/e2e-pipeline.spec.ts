@@ -10,6 +10,7 @@ import { CryptoUtils } from '../../src/shared/utils/crypto.utils';
 import { EventQueueService } from '../../src/application/services/event-queue.service';
 import { IN8nDispatcher } from '../../src/domain/ports/n8n-dispatcher.port';
 import { IGhlClient } from '../../src/domain/ports/ghl-client.port';
+import { provisionTestAdmin } from '../helpers/admin';
 
 describe('HighFlow Complete Agency E2E Pipeline (End-to-End)', () => {
   const app = createApp();
@@ -26,24 +27,15 @@ describe('HighFlow Complete Agency E2E Pipeline (End-to-End)', () => {
     container.resolve<InMemoryWorkflowExecutionRepository>('IWorkflowExecutionRepository').clear();
     container.resolve<IdempotencyService>(IdempotencyService).clear();
 
-    // 1. Register & authenticate Admin User
-    const regRes = await request(app)
-      .post('/api/v1/auth/register')
-      .send({
-        email: 'agency.director@highflow.dev',
-        password: 'AdminPassword123!',
-        name: 'Agency Director',
-        role: 'ADMIN',
-      });
-
-    expect(regRes.status).toBe(201);
-    expect(regRes.body.success).toBe(true);
+    const email = 'agency.director@highflow.dev';
+    const password = 'AdminPassword123!';
+    await provisionTestAdmin(email, password);
 
     const loginRes = await request(app)
       .post('/api/v1/auth/login')
       .send({
-        email: 'agency.director@highflow.dev',
-        password: 'AdminPassword123!',
+        email,
+        password,
       });
 
     expect(loginRes.status).toBe(200);

@@ -4,7 +4,6 @@ import { container } from '../../src/config/container';
 import { InMemoryUserRepository } from '../../src/infrastructure/repositories/in-memory-user.repository';
 import { InMemoryGhlLocationRepository } from '../../src/infrastructure/repositories/in-memory-ghl-location.repository';
 import { MockGhlClient } from '../../src/infrastructure/adapters/mock-ghl.client';
-import { USER_ROLES } from '../../src/config/constants';
 
 describe('GHL Location Endpoints (Integration)', () => {
   const app = createApp();
@@ -22,7 +21,6 @@ describe('GHL Location Endpoints (Integration)', () => {
       email: 'agency_admin@highflow.dev',
       password: 'StrongAdminPassword123!',
       name: 'Agency Admin',
-      role: USER_ROLES.ADMIN,
     });
     authToken = regRes.body.data.tokens.accessToken;
   });

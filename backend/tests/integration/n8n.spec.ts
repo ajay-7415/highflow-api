@@ -6,7 +6,6 @@ import { InMemoryWorkflowRouteRepository } from '../../src/infrastructure/reposi
 import { InMemoryWorkflowExecutionRepository } from '../../src/infrastructure/repositories/in-memory-workflow-execution.repository';
 import { InMemoryGhlLocationRepository } from '../../src/infrastructure/repositories/in-memory-ghl-location.repository';
 import { GhlLocation } from '../../src/domain/entities/ghl-location.entity';
-import { USER_ROLES } from '../../src/config/constants';
 
 describe('n8n Endpoints (Integration)', () => {
   const app = createApp();
@@ -26,7 +25,6 @@ describe('n8n Endpoints (Integration)', () => {
       email: 'n8n_admin@highflow.dev',
       password: 'AdminPassword123!',
       name: 'Admin',
-      role: USER_ROLES.ADMIN,
     });
     authToken = regRes.body.data.tokens.accessToken;
 

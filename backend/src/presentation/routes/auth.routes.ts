@@ -24,7 +24,7 @@ const router = Router();
  *               email: { type: string, example: "admin@highflow.dev" }
  *               password: { type: string, example: "StrongPassword123!" }
  *               name: { type: string, example: "Alex Mercer" }
- *               role: { type: string, enum: [ADMIN, OPERATOR, VIEWER], example: "ADMIN" }
+ *               role: { type: string, enum: [OPERATOR, VIEWER], default: "OPERATOR" }
  *     responses:
  *       201:
  *         description: User registered successfully

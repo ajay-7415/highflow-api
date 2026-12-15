@@ -19,7 +19,6 @@ describe('ApiKey Endpoints (Integration)', () => {
       email: 'admin@highflow.dev',
       password: 'AdminPassword123!',
       name: 'Admin User',
-      role: USER_ROLES.ADMIN,
     });
     authToken = regRes.body.data.tokens.accessToken;
   });

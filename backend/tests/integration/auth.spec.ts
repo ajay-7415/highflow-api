@@ -23,7 +23,17 @@ describe('Auth Endpoints (Integration)', () => {
     expect(res.status).toBe(201);
     expect(res.body.success).toBe(true);
     expect(res.body.data.user.email).toBe('john.doe@example.com');
+    expect(res.body.data.user.role).toBe('OPERATOR');
     expect(res.body.data.tokens.accessToken).toBeDefined();
+  });
+
+  it('rejects an administrator role in public signup without creating a user', async () => {
+    const email = 'requested-admin@example.com';
+    await request(app).post('/api/v1/auth/register').send({
+      email, password: 'Password123!@#', name: 'Requested Admin', role: 'ADMIN',
+    }).expect(400);
+    const repository = container.resolve<InMemoryUserRepository>('IUserRepository');
+    await expect(repository.findByEmail(email)).resolves.toBeNull();
   });
 
   it('POST /api/v1/auth/register should return 409 for the losing concurrent signup', async () => {

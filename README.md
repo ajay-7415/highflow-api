@@ -321,7 +321,7 @@ HighFlow is 100% turnkey deployment-ready for immediate buyer testing and produc
 | :--- | :--- | :--- | :--- |
 | `GET` | `/health` | Service liveness probe | Public |
 | `GET` | `/ready` | Memory & readiness probe | Public |
-| `POST` | `/api/v1/auth/register` | Register new user account | Public |
+| `POST` | `/api/v1/auth/register` | Register an operator or viewer account | Public |
 | `POST` | `/api/v1/auth/login` | Authenticate & get JWT tokens | Public |
 | `POST` | `/api/v1/auth/refresh` | Refresh access token | Public |
 | `GET` | `/api/v1/auth/me` | Current user profile | Bearer JWT |

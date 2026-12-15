@@ -5,7 +5,8 @@ import { InMemoryUserRepository } from '../../src/infrastructure/repositories/in
 import { InMemoryDlqRepository } from '../../src/infrastructure/repositories/in-memory-dlq.repository';
 import { InMemoryEventRepository } from '../../src/infrastructure/repositories/in-memory-event.repository';
 import { IntegrationEvent } from '../../src/domain/entities/integration-event.entity';
-import { USER_ROLES, EVENT_STATUS } from '../../src/config/constants';
+import { EVENT_STATUS } from '../../src/config/constants';
+import { provisionTestAdmin } from '../helpers/admin';
 
 describe('DLQ Endpoints (Integration)', () => {
   const app = createApp();
@@ -19,13 +20,11 @@ describe('DLQ Endpoints (Integration)', () => {
     dlqRepo.clear();
     eventRepo.clear();
 
-    const regRes = await request(app).post('/api/v1/auth/register').send({
-      email: 'dlq_admin@highflow.dev',
-      password: 'AdminPassword123!',
-      name: 'Admin',
-      role: USER_ROLES.ADMIN,
-    });
-    authToken = regRes.body.data.tokens.accessToken;
+    const email = 'dlq_admin@highflow.dev';
+    const password = 'AdminPassword123!';
+    await provisionTestAdmin(email, password);
+    const res = await request(app).post('/api/v1/auth/login').send({ email, password }).expect(200);
+    authToken = res.body.data.tokens.accessToken;
   });
 
   it('GET /api/v1/dlq/stats and GET /api/v1/dlq should return DLQ entries', async () => {

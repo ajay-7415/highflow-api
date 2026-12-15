@@ -29,7 +29,7 @@ export class AuthService {
       email: dto.email.toLowerCase().trim(),
       passwordHash,
       name: dto.name.trim(),
-      role: dto.role || USER_ROLES.OPERATOR,
+      role: dto.role === USER_ROLES.VIEWER ? USER_ROLES.VIEWER : USER_ROLES.OPERATOR,
       isActive: true,
       createdAt: new Date(),
       updatedAt: new Date(),

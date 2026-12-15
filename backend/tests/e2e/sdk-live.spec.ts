@@ -5,6 +5,7 @@ import { container } from '../../src/config/container';
 import { InMemoryEventRepository } from '../../src/infrastructure/repositories/in-memory-event.repository';
 import { InMemoryGhlLocationRepository } from '../../src/infrastructure/repositories/in-memory-ghl-location.repository';
 import { IdempotencyService } from '../../src/infrastructure/services/idempotency.service';
+import { provisionTestAdmin } from '../helpers/admin';
 
 describe('@highflow/sdk Live Server Integration (E2E)', () => {
   let server: http.Server;
@@ -58,7 +59,6 @@ describe('@highflow/sdk Live Server Integration (E2E)', () => {
       email: 'sdk.user@agency.com',
       password: 'StrongPassword123!',
       name: 'SDK Test User',
-      role: 'ADMIN',
     });
 
     expect(authRes.user.email).toBe('sdk.user@agency.com');
@@ -132,6 +132,11 @@ describe('@highflow/sdk Live Server Integration (E2E)', () => {
   });
 
   it('SDK E2E: should inspect DLQ metrics and list events', async () => {
+    const email = 'sdk.admin@agency.com';
+    const password = 'AdminPassword123!';
+    await provisionTestAdmin(email, password);
+    await client.auth.login({ email, password });
+
     const dlqStats = await client.dlq.getStats();
     expect(typeof dlqStats.totalDlqEvents).toBe('number');
 
