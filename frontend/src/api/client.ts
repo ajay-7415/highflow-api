@@ -1,4 +1,4 @@
-import type { WorkflowRoute, DlqStats } from '../types';
+import type { WorkflowRoute } from '../types';
 
 const API_BASE = (
   import.meta.env.VITE_API_BASE_URL ||
@@ -50,16 +50,14 @@ export const apiClient = {
     return json.data;
   },
 
-  async getDlqStats(): Promise<DlqStats> {
+  async getDlqStats(): Promise<number> {
     const res = await fetch(getUrl('/api/v1/dlq/stats'));
-    if (!res.ok) throw new Error(`Failed to fetch DLQ stats: ${res.statusText}`);
-    const json: ApiResponse<DlqStats> = await res.json();
-    return json.data || { count: 0, entries: [] };
-  },
-
-  async purgeDlq(): Promise<void> {
-    const res = await fetch(getUrl('/api/v1/dlq/purge'), { method: 'DELETE' });
-    if (!res.ok) throw new Error(`Failed to purge DLQ: ${res.statusText}`);
+    if (!res.ok) throw new Error('Failed to fetch DLQ stats (' + res.status + ')');
+    const { success, data }: ApiResponse<{ totalDlqEvents: number }> = await res.json();
+    if (!success || !data || !Number.isSafeInteger(data.totalDlqEvents) || data.totalDlqEvents < 0) {
+      throw new Error('Invalid DLQ statistics response');
+    }
+    return data.totalDlqEvents;
   },
 
   async sendGhlWebhook(

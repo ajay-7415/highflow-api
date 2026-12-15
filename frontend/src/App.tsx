@@ -23,7 +23,7 @@ export function App() {
   const system = useSystemHealth();
   const stream = useEventStream();
   const { routes, isLoading: isRoutesLoading, error: routesError, refreshRoutes } = useWorkflowRoutes();
-  const { dlqStats, isLoading: isDlqLoading, refreshDlq, purgeDlq } = useDlq();
+  const { count: dlqCount, isLoading: isDlqLoading, error: dlqError, refreshDlq } = useDlq();
 
   const simulator = useWebhookSimulator(showToast);
 
@@ -35,13 +35,6 @@ export function App() {
     },
     [refreshRoutes, refreshDlq],
   );
-
-  const handlePurgeDlq = useCallback(async () => {
-    const success = await purgeDlq();
-    if (success) {
-      showToast('Dead-Letter Queue purged successfully', 'success');
-    }
-  }, [purgeDlq, showToast]);
 
   return (
     <div className="app-container">
@@ -57,7 +50,7 @@ export function App() {
         ready={system?.ready ?? null}
         isChecking={system === null}
         routesCount={routes?.filter((route) => route.isActive).length ?? null}
-        dlqCount={dlqStats.count}
+        dlqCount={dlqCount}
       />
 
       {/* Navigation Switcher */}
@@ -99,10 +92,10 @@ export function App() {
 
         {activeTab === 'dlq' && (
           <DlqTab
-            dlqStats={dlqStats}
+            count={dlqCount}
+            error={dlqError}
             isLoading={isDlqLoading}
             onRefresh={refreshDlq}
-            onPurge={handlePurgeDlq}
           />
         )}
 

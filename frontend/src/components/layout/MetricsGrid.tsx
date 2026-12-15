@@ -5,7 +5,7 @@ interface MetricsGridProps {
   ready: boolean | null;
   isChecking: boolean;
   routesCount: number | null;
-  dlqCount: number;
+  dlqCount: number | null;
 }
 
 function formatUptime(seconds: number): string {
@@ -51,8 +51,8 @@ export const MetricsGrid: React.FC<MetricsGridProps> = React.memo(
           <div className="metric-icon icon-amber">🛡️</div>
           <div className="metric-info">
             <span className="metric-label">DLQ Incidents</span>
-            <h3 className="metric-value">{dlqCount} Pending</h3>
-            <span className="metric-sub">Exponential backoff guard</span>
+            <h3 className="metric-value">{dlqCount === null ? 'Unavailable' : dlqCount + ' Pending'}</h3>
+            <span className="metric-sub">Events in the dead-letter queue</span>
           </div>
         </div>
       </section>

@@ -1,43 +1,31 @@
 import { useState, useEffect, useCallback } from 'react';
-import type { DlqStats } from '../types';
 import { apiClient } from '../api/client';
 
 export function useDlq() {
-  const [dlqStats, setDlqStats] = useState<DlqStats>({ count: 0, entries: [] });
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [count, setCount] = useState<number | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchDlq = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
+  const fetchCount = useCallback(async () => {
     try {
-      const data = await apiClient.getDlqStats();
-      setDlqStats(data);
-    } catch (err: any) {
-      setError(err.message || 'Failed to load DLQ stats');
+      setCount(await apiClient.getDlqStats());
+      setError(null);
+    } catch (err) {
+      setCount(null);
+      setError(err instanceof Error ? err.message : 'Failed to load DLQ statistics');
     } finally {
       setIsLoading(false);
     }
   }, []);
 
-  const purgeDlq = useCallback(async (): Promise<boolean> => {
-    setIsLoading(true);
-    try {
-      await apiClient.purgeDlq();
-      await fetchDlq();
-      return true;
-    } catch (err: any) {
-      setError(err.message || 'Failed to purge DLQ');
-      await fetchDlq();
-      return false;
-    } finally {
-      setIsLoading(false);
-    }
-  }, [fetchDlq]);
-
   useEffect(() => {
-    fetchDlq();
-  }, [fetchDlq]);
+    void fetchCount();
+  }, [fetchCount]);
 
-  return { dlqStats, isLoading, error, refreshDlq: fetchDlq, purgeDlq };
+  const refreshDlq = useCallback(() => {
+    setIsLoading(true);
+    return fetchCount();
+  }, [fetchCount]);
+
+  return { count, isLoading, error, refreshDlq };
 }

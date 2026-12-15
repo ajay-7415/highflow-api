@@ -24,23 +24,6 @@ export interface WorkflowRoute {
   updatedAt?: string;
 }
 
-export interface DlqEntry {
-  id: string;
-  eventType: string;
-  locationId: string;
-  retryCount: number;
-  maxRetries: number;
-  error?: string;
-  failedAt?: string;
-  status?: string;
-  payload?: any;
-}
-
-export interface DlqStats {
-  count: number;
-  entries: DlqEntry[];
-}
-
 export interface ToastNotification {
   id: number;
   msg: string;

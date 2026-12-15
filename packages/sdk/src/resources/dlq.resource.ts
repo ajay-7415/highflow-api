@@ -37,11 +37,12 @@ export class DlqResource {
    * Re-queue a failed event from the Dead Letter Queue for reprocessing.
    */
   async retry(id: string, options?: RequestOptions): Promise<RetryDlqResponse> {
-    return this.http.post<RetryDlqResponse>(
+    const event = await this.http.post<DlqEvent>(
       `/dlq/${encodeURIComponent(id)}/retry`,
       undefined,
       options,
     );
+    return { ...event, requeued: true, eventId: event.id };
   }
 
   /**

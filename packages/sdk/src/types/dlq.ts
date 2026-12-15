@@ -22,8 +22,8 @@ export interface ListDlqParams {
   offset?: number;
 }
 
-export interface RetryDlqResponse {
-  requeued: boolean;
+export interface RetryDlqResponse extends DlqEvent {
+  requeued: true;
   eventId: string;
 }
 

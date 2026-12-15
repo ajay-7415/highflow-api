@@ -55,13 +55,14 @@ describe('DlqResource (Unit)', () => {
       headers: new Map(),
       json: async () => ({
         success: true,
-        data: { requeued: true, eventId: 'evt_123' },
+        data: { id: 'evt_123', status: 'PENDING', retryCount: 0 },
       }),
     });
 
     const res = await dlq.retry('dlq_event_123');
     expect(res.requeued).toBe(true);
     expect(res.eventId).toBe('evt_123');
+    expect(res.status).toBe('PENDING');
   });
 
   it('should purge all DLQ records', async () => {
