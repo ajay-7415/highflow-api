@@ -65,12 +65,14 @@ export async function requestTokenRefresh(params: {
   fetchImpl: typeof fetch;
   refreshUrl: string;
   refreshToken: string;
+  signal?: AbortSignal;
 }): Promise<AuthTokens | null> {
-  const { fetchImpl, refreshUrl, refreshToken } = params;
+  const { fetchImpl, refreshUrl, refreshToken, signal } = params;
 
   try {
     const response = await fetchImpl(refreshUrl, {
       method: 'POST',
+      signal,
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',

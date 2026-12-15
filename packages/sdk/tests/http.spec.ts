@@ -208,4 +208,22 @@ describe('HttpClient (Unit)', () => {
     await expect(late).resolves.toBe('ok');
     expect(mockFetch.mock.calls.filter(([url]) => url.endsWith('/auth/refresh'))).toHaveLength(1);
   });
+
+  it('times out and aborts a refresh whose response body stalls', async () => {
+    let refreshSignal: AbortSignal | null | undefined;
+    const mockFetch = jest.fn(async (url: string, init: RequestInit) => {
+      if (url.endsWith('/auth/refresh')) {
+        refreshSignal = init.signal;
+        return { ok: true, json: () => new Promise(() => {}) } as Response;
+      }
+      return Response.json({ success: false }, { status: 401 });
+    });
+    const client = new HttpClient({
+      token: 'expired', refreshToken: 'old-refresh', autoRefresh: true, fetch: mockFetch as typeof fetch,
+    });
+
+    await expect(client.get('/protected', { timeoutMs: 15 })).rejects.toThrow(HighFlowTimeoutError);
+    expect(refreshSignal?.aborted).toBe(true);
+    expect(client.getTokens().refreshToken).toBe('old-refresh');
+  });
 });

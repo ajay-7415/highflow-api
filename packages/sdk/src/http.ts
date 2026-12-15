@@ -113,12 +113,29 @@ export class HttpClient {
     }
   }
 
-  private async tryAutoRefresh(authVersion: number, refreshToken: string): Promise<boolean> {
+  private async withRefreshTimeout<T>(
+    pending: Promise<T>, timeout: number, controller?: AbortController,
+  ): Promise<T> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const deadline = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => {
+        reject(new HighFlowTimeoutError(timeout));
+        controller?.abort();
+      }, timeout);
+    });
+    try {
+      return await Promise.race([pending, deadline]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  private async tryAutoRefresh(authVersion: number, refreshToken: string, timeout: number): Promise<boolean> {
     if (this.refreshInFlight?.authVersion === authVersion) {
-      return this.refreshInFlight.result;
+      return this.withRefreshTimeout(this.refreshInFlight.result, timeout);
     }
 
-    const result = this.refreshCredentials(authVersion, refreshToken);
+    const result = this.refreshCredentials(authVersion, refreshToken, timeout);
     this.refreshInFlight = { authVersion, result };
     try {
       return await result;
@@ -129,13 +146,16 @@ export class HttpClient {
     }
   }
 
-  private async refreshCredentials(authVersion: number, refreshToken: string): Promise<boolean> {
+  private async refreshCredentials(authVersion: number, refreshToken: string, timeout: number): Promise<boolean> {
+    const controller = new AbortController();
     try {
-      const tokens = await requestTokenRefresh({
+      const refresh = requestTokenRefresh({
         fetchImpl: this.customFetch,
         refreshUrl: this.buildUrl('/auth/refresh'),
         refreshToken,
+        signal: controller.signal,
       });
+      const tokens = await this.withRefreshTimeout(refresh, timeout, controller);
 
       if (!tokens || this.authVersion !== authVersion) {
         return false;
@@ -145,7 +165,8 @@ export class HttpClient {
       this.refreshToken = tokens.refreshToken;
       this.onTokenRefresh?.(tokens);
       return true;
-    } catch {
+    } catch (error) {
+      if (controller.signal.aborted && error instanceof HighFlowTimeoutError) throw error;
       return false;
     }
   }
@@ -176,7 +197,7 @@ export class HttpClient {
       !options?.skipAuth && this.authVersion === authVersion
     ) {
       const refreshed = this.token !== accessToken ||
-        await this.tryAutoRefresh(authVersion, this.refreshToken);
+        await this.tryAutoRefresh(authVersion, this.refreshToken, timeout);
       if (refreshed && this.authVersion === authVersion) {
         // Retry with refreshed token
         const retryHeaders = this.headersFor(options);
