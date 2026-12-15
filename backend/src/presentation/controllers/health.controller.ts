@@ -4,6 +4,7 @@ import { envConfig } from '../../config/env.config';
 import { container } from '../../config/container';
 import { QueueWorker } from '../../infrastructure/queue/queue-worker';
 import { EventQueueService } from '../../application/services/event-queue.service';
+import type { ISqlClient } from '../../domain/ports/sql-client.port';
 
 export class HealthController {
   public static checkHealth(_req: Request, res: Response): Response {
@@ -29,6 +30,14 @@ export class HealthController {
   }
 
   public static async checkReadiness(_req: Request, res: Response): Promise<Response> {
+    if (container.isRegistered('ISqlClient')) {
+      try {
+        await container.resolve<ISqlClient>('ISqlClient').query('SELECT 1 FROM users LIMIT 1');
+      } catch {
+        return ApiResponse.error(res, 'Service is not ready: user database unavailable', 503);
+      }
+    }
+
     const memoryUsage = process.memoryUsage();
     let dlqStats = { totalDlqEvents: 0 };
     let workerStats = null;

@@ -1,5 +1,7 @@
 import request from 'supertest';
 import { createApp } from '../../src/app';
+import { container } from '../../src/config/container';
+import type { ISqlClient } from '../../src/domain/ports/sql-client.port';
 
 describe('Health and Readiness Endpoints', () => {
   const app = createApp();
@@ -37,5 +39,30 @@ describe('Health and Readiness Endpoints', () => {
     expect(res.status).toBe(404);
     expect(res.body.success).toBe(false);
     expect(res.body.message).toContain('not found');
+  });
+
+  describe('with Postgres configured', () => {
+    const query = jest.fn();
+
+    beforeAll(() => container.registerInstance<ISqlClient>('ISqlClient', { query }));
+
+    it('reports readiness when the users table can be queried', async () => {
+      query.mockResolvedValueOnce({ rows: [], rowCount: 0 });
+      const res = await request(app).get('/ready');
+
+      expect(res.status).toBe(200);
+      expect(res.body.data.status).toBe('READY');
+      expect(query).toHaveBeenCalledWith('SELECT 1 FROM users LIMIT 1');
+    });
+
+    it('returns 503 without exposing database errors and leaves liveness available', async () => {
+      query.mockRejectedValueOnce(new Error('database connection refused'));
+      const res = await request(app).get('/ready');
+
+      expect(res.status).toBe(503);
+      expect(res.body).toMatchObject({ success: false, message: expect.stringContaining('database unavailable') });
+      expect(res.text).not.toContain('connection refused');
+      await request(app).get('/health').expect(200);
+    });
   });
 });

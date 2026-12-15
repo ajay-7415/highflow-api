@@ -21,7 +21,13 @@ export function registerPersistence(
   env: Pick<EnvConfig, 'DATABASE_URL'>,
 ): void {
   if (env.DATABASE_URL) {
-    c.register('ISqlClient', { useValue: new PgSqlClient(env.DATABASE_URL) });
+    c.register('ISqlClient', {
+      useValue: new PgSqlClient({
+        connectionString: env.DATABASE_URL,
+        connectionTimeoutMillis: 3000,
+        query_timeout: 3000,
+      }),
+    });
     c.registerSingleton('IUserRepository', PostgresUserRepository);
   } else {
     c.registerSingleton('IUserRepository', InMemoryUserRepository);
