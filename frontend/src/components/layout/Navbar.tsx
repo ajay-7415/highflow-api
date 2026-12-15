@@ -43,8 +43,8 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({ systemLive, isCheckin
             {isChecking
               ? 'Checking...'
               : systemLive
-                ? `System Live (${hostLabel})`
-                : 'Connecting...'}
+                ? `API Reachable (${hostLabel})`
+                : 'API Unavailable'}
           </span>
         </div>
         <a href={swaggerUrl} target="_blank" rel="noreferrer" className="btn btn-secondary">

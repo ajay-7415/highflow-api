@@ -1,30 +1,40 @@
 import React from 'react';
 
 interface MetricsGridProps {
-  systemLive: boolean;
-  routesCount: number;
+  uptimeSeconds: number | null;
+  ready: boolean | null;
+  isChecking: boolean;
+  routesCount: number | null;
   dlqCount: number;
 }
 
+function formatUptime(seconds: number): string {
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor(seconds / 60) % 60;
+  if (hours > 0) return hours + 'h ' + minutes + 'm';
+  if (minutes > 0) return minutes + 'm';
+  return Math.floor(seconds) + 's';
+}
+
 export const MetricsGrid: React.FC<MetricsGridProps> = React.memo(
-  ({ systemLive, routesCount, dlqCount }) => {
+  ({ uptimeSeconds, ready, isChecking, routesCount, dlqCount }) => {
     return (
       <section className="metrics-grid">
         <div className="metric-card">
           <div className="metric-icon icon-cyan">⚡</div>
           <div className="metric-info">
-            <span className="metric-label">System Uptime</span>
-            <h3 className="metric-value">{systemLive ? '100%' : 'OFFLINE'}</h3>
-            <span className="metric-sub">{systemLive ? 'Health Status: UP' : 'Attempting reconnect'}</span>
+            <span className="metric-label">Process Uptime</span>
+            <h3 className="metric-value">{uptimeSeconds === null ? (isChecking ? 'Checking?' : 'Unavailable') : formatUptime(uptimeSeconds)}</h3>
+            <span className="metric-sub">Time since the API started</span>
           </div>
         </div>
 
         <div className="metric-card">
           <div className="metric-icon icon-purple">🏢</div>
           <div className="metric-info">
-            <span className="metric-label">GHL Locations</span>
-            <h3 className="metric-value">3 Connected</h3>
-            <span className="metric-sub">OAuth2 Token Auto-Refresh</span>
+            <span className="metric-label">API Readiness</span>
+            <h3 className="metric-value">{ready === true ? 'Ready' : ready === false ? 'Not ready' : isChecking ? 'Checking?' : 'Unavailable'}</h3>
+            <span className="metric-sub">Service readiness probe</span>
           </div>
         </div>
 
@@ -32,7 +42,7 @@ export const MetricsGrid: React.FC<MetricsGridProps> = React.memo(
           <div className="metric-icon icon-indigo">🔀</div>
           <div className="metric-info">
             <span className="metric-label">n8n Routes</span>
-            <h3 className="metric-value">{routesCount > 0 ? `${routesCount} Active` : '4 Active'}</h3>
+            <h3 className="metric-value">{routesCount === null ? 'Unavailable' : routesCount + ' Active'}</h3>
             <span className="metric-sub">Tag-filtered routing</span>
           </div>
         </div>

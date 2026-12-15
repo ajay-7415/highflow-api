@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import type { TabType, WorkflowRoute } from './types';
+import type { TabType } from './types';
 import { useToast } from './hooks/useToast';
 import { useSystemHealth } from './hooks/useSystemHealth';
 import { useWorkflowRoutes } from './hooks/useWorkflowRoutes';
@@ -20,9 +20,9 @@ export function App() {
 
   // Custom Domain Hooks
   const { toasts, showToast } = useToast();
-  const { isLive: systemLive, isChecking: isHealthChecking } = useSystemHealth(15000);
+  const system = useSystemHealth();
   const stream = useEventStream();
-  const { routes, isLoading: isRoutesLoading, refreshRoutes } = useWorkflowRoutes();
+  const { routes, isLoading: isRoutesLoading, error: routesError, refreshRoutes } = useWorkflowRoutes();
   const { dlqStats, isLoading: isDlqLoading, refreshDlq, purgeDlq } = useDlq();
 
   const simulator = useWebhookSimulator(showToast);
@@ -43,25 +43,20 @@ export function App() {
     }
   }, [purgeDlq, showToast]);
 
-  const handleTestRoute = useCallback(
-    (route: WorkflowRoute) => {
-      showToast(`Triggered test dispatch for route: ${route.name}`, 'info');
-    },
-    [showToast],
-  );
-
   return (
     <div className="app-container">
       <div className="bg-glow bg-glow-1"></div>
       <div className="bg-glow bg-glow-2"></div>
 
       {/* Top Navbar */}
-      <Navbar systemLive={systemLive} isChecking={isHealthChecking} streamLive={stream.isConnected} />
+      <Navbar systemLive={system?.uptimeSeconds != null} isChecking={system === null} streamLive={stream.isConnected} />
 
       {/* High-Level Overview Metrics */}
       <MetricsGrid
-        systemLive={systemLive}
-        routesCount={routes.length}
+        uptimeSeconds={system?.uptimeSeconds ?? null}
+        ready={system?.ready ?? null}
+        isChecking={system === null}
+        routesCount={routes?.filter((route) => route.isActive).length ?? null}
         dlqCount={dlqStats.count}
       />
 
@@ -98,7 +93,7 @@ export function App() {
             routes={routes}
             isLoading={isRoutesLoading}
             onRefresh={refreshRoutes}
-            onTestRoute={handleTestRoute}
+            error={routesError}
           />
         )}
 

@@ -1,31 +1,41 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { apiClient } from '../api/client';
 
-export function useSystemHealth(pollingIntervalMs = 15000) {
-  const [isLive, setIsLive] = useState<boolean>(true);
-  const [isChecking, setIsChecking] = useState<boolean>(false);
-  const [lastChecked, setLastChecked] = useState<Date | null>(null);
+interface SystemStatus {
+  uptimeSeconds: number | null;
+  ready: boolean | null;
+}
 
-  const checkHealth = useCallback(async () => {
-    setIsChecking(true);
-    try {
-      const res = await apiClient.getHealth();
-      setIsLive(res.ok);
-      setLastChecked(new Date());
-    } catch {
-      setIsLive(false);
-    } finally {
-      setIsChecking(false);
-    }
-  }, []);
+export function useSystemHealth(pollingIntervalMs = 15000) {
+  const [status, setStatus] = useState<SystemStatus | null>(null);
 
   useEffect(() => {
-    checkHealth();
-    if (pollingIntervalMs > 0) {
-      const timer = setInterval(checkHealth, pollingIntervalMs);
-      return () => clearInterval(timer);
-    }
-  }, [checkHealth, pollingIntervalMs]);
+    let disposed = false;
+    let nextPoll: ReturnType<typeof setTimeout> | undefined;
+    let currentRequest: AbortController | undefined;
 
-  return { isLive, isChecking, lastChecked, checkHealth };
+    async function poll() {
+      const controller = new AbortController();
+      currentRequest = controller;
+      const timeout = setTimeout(() => controller.abort(), 5000);
+      const [uptimeSeconds, ready] = await Promise.all([
+        apiClient.getHealth(controller.signal),
+        apiClient.getReadiness(controller.signal),
+      ]);
+      clearTimeout(timeout);
+
+      if (disposed) return;
+      setStatus({ uptimeSeconds, ready });
+      if (pollingIntervalMs > 0) nextPoll = setTimeout(poll, pollingIntervalMs);
+    }
+
+    void poll();
+    return () => {
+      disposed = true;
+      currentRequest?.abort();
+      clearTimeout(nextPoll);
+    };
+  }, [pollingIntervalMs]);
+
+  return status;
 }

@@ -3,18 +3,18 @@ import type { WorkflowRoute } from '../types';
 import { apiClient } from '../api/client';
 
 export function useWorkflowRoutes() {
-  const [routes, setRoutes] = useState<WorkflowRoute[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [routes, setRoutes] = useState<WorkflowRoute[] | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
   const fetchRoutes = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
     try {
       const data = await apiClient.getRoutes();
       setRoutes(data);
-    } catch (err: any) {
-      setError(err.message || 'Failed to load routes');
+      setError(null);
+    } catch (err) {
+      setRoutes(null);
+      setError(err instanceof Error ? err.message : 'Failed to load routes');
     } finally {
       setIsLoading(false);
     }
@@ -24,5 +24,10 @@ export function useWorkflowRoutes() {
     fetchRoutes();
   }, [fetchRoutes]);
 
-  return { routes, isLoading, error, refreshRoutes: fetchRoutes };
+  const refreshRoutes = useCallback(() => {
+    setIsLoading(true);
+    return fetchRoutes();
+  }, [fetchRoutes]);
+
+  return { routes, isLoading, error, refreshRoutes };
 }

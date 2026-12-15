@@ -17,12 +17,28 @@ export interface ApiResponse<T = any> {
 }
 
 export const apiClient = {
-  async getHealth(): Promise<{ ok: boolean; status?: string }> {
+  async getHealth(signal?: AbortSignal): Promise<number | null> {
     try {
-      const res = await fetch(getUrl('/health'));
-      return { ok: res.ok };
+      const res = await fetch(getUrl('/health'), { signal });
+      if (!res.ok) return null;
+      const { success, data }: ApiResponse<{ status: string; uptime: number }> = await res.json();
+      return success && data?.status === 'UP' && Number.isFinite(data.uptime) && data.uptime >= 0
+        ? data.uptime
+        : null;
     } catch {
-      return { ok: false };
+      return null;
+    }
+  },
+
+  async getReadiness(signal?: AbortSignal): Promise<boolean | null> {
+    try {
+      const res = await fetch(getUrl('/ready'), { signal });
+      if (res.status === 503) return false;
+      if (!res.ok) return null;
+      const { success, data }: ApiResponse<{ status: string }> = await res.json();
+      return success && data?.status === 'READY' ? true : null;
+    } catch {
+      return null;
     }
   },
 
@@ -30,7 +46,8 @@ export const apiClient = {
     const res = await fetch(getUrl('/api/v1/n8n/routes'));
     if (!res.ok) throw new Error(`Failed to fetch routes: ${res.statusText}`);
     const json: ApiResponse<WorkflowRoute[]> = await res.json();
-    return json.data || [];
+    if (!json.success || !Array.isArray(json.data)) throw new Error('Invalid routes response');
+    return json.data;
   },
 
   async getDlqStats(): Promise<DlqStats> {
