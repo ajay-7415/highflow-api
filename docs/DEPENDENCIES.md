@@ -127,7 +127,7 @@ manager, no data-fetching library, no UI kit.
 
 | Package | Range | Role |
 | :--- | :--- | :--- |
-| `vite` | `^8.2.2` | Dev server and production bundler. |
+| `vite` | `^8.4.2` | Dev server and production bundler. |
 | `@vitejs/plugin-react` | `^6.1.0` | React fast-refresh and JSX transform for Vite. |
 | `typescript` | `~6.0.2` | Compiler for `tsc -b` and the typecheck. |
 | `oxlint` | `^1.79.0` | Linter (`npm run lint:frontend`). |
