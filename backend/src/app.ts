@@ -52,7 +52,12 @@ export const createApp = (): Application => {
       (res as Response).locals.ghlWebhookRawBody = body;
     },
   }));
-  app.use(express.json({ limit: '10mb' }));
+  app.use(express.json({
+    limit: '10mb',
+    verify: (req, _res, body) => {
+      (req as Request).rawBody = body.toString('utf8');
+    },
+  }));
   app.use(express.urlencoded({ extended: true, limit: '10mb' }));
   app.use(requestIdMiddleware);
 
