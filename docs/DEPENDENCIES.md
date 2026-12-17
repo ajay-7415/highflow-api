@@ -79,7 +79,7 @@ opt-in Postgres adapters, which are wired only when `DATABASE_URL` is set.
 | `pino` | `^10.3.1` | Structured JSON logger. |
 | `pino-pretty` | `^13.1.3` | Human-readable log formatting in development. |
 | `dotenv` | `^17.4.2` | Loads `backend/.env` when the service runs (never in tests). |
-| `swagger-jsdoc` | `^6.3.0` | Builds the OpenAPI 3.0 spec from JSDoc annotations. |
+| `swagger-jsdoc` | `6.2.8` | Builds the OpenAPI 3.0 spec from JSDoc annotations. Pinned (not `^6.3.0`): 6.3.0 pulls `glob` 11 with two moderate advisories and no patched release; 6.2.8 is the version `npm audit` recommends. |
 | `swagger-ui-express` | `^5.0.1` | Serves the interactive Swagger UI at `/api/v1/docs`. |
 
 ### Dev dependencies
