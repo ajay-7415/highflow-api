@@ -7,6 +7,8 @@ import { InMemoryApiKeyRepository } from '../infrastructure/repositories/in-memo
 import { PostgresApiKeyRepository } from '../infrastructure/repositories/postgres-api-key.repository';
 import { InMemoryGhlLocationRepository } from '../infrastructure/repositories/in-memory-ghl-location.repository';
 import { PostgresGhlLocationRepository } from '../infrastructure/repositories/postgres-ghl-location.repository';
+import { InMemoryEventRepository } from '../infrastructure/repositories/in-memory-event.repository';
+import { PostgresEventRepository } from '../infrastructure/repositories/postgres-event.repository';
 
 /**
  * Binds the repository ports to adapters.
@@ -17,7 +19,7 @@ import { PostgresGhlLocationRepository } from '../infrastructure/repositories/po
  * instead; `PgSqlClient` (the one `pg` pool) is registered once as
  * `ISqlClient`.
  *
- * Ported: users, api keys, GHL locations (see docs/PERSISTENCE.md).
+ * Ported: users, api keys, GHL locations, integration events (see docs/PERSISTENCE.md).
  */
 export function registerPersistence(
   c: DependencyContainer,
@@ -34,9 +36,11 @@ export function registerPersistence(
     c.registerSingleton('IUserRepository', PostgresUserRepository);
     c.registerSingleton('IApiKeyRepository', PostgresApiKeyRepository);
     c.registerSingleton('IGhlLocationRepository', PostgresGhlLocationRepository);
+    c.registerSingleton('IEventRepository', PostgresEventRepository);
   } else {
     c.registerSingleton('IUserRepository', InMemoryUserRepository);
     c.registerSingleton('IApiKeyRepository', InMemoryApiKeyRepository);
     c.registerSingleton('IGhlLocationRepository', InMemoryGhlLocationRepository);
+    c.registerSingleton('IEventRepository', InMemoryEventRepository);
   }
 }

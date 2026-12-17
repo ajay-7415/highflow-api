@@ -54,3 +54,23 @@ CREATE TABLE IF NOT EXISTS ghl_locations (
   created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE TABLE IF NOT EXISTS integration_events (
+  id            TEXT PRIMARY KEY,
+  event_type    TEXT NOT NULL,
+  location_id   TEXT NOT NULL,
+  payload       JSONB NOT NULL DEFAULT '{}'::jsonb,
+  status        TEXT NOT NULL,
+  retry_count   INTEGER NOT NULL DEFAULT 0,
+  max_retries   INTEGER NOT NULL DEFAULT 5,
+  last_error    TEXT,
+  scheduled_for TIMESTAMPTZ NOT NULL,
+  processed_at  TIMESTAMPTZ,
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS integration_events_pending_idx
+  ON integration_events (status, scheduled_for);
+CREATE INDEX IF NOT EXISTS integration_events_created_at_idx
+  ON integration_events (created_at DESC);

@@ -7,18 +7,22 @@ import { InMemoryApiKeyRepository } from '../../../src/infrastructure/repositori
 import { PostgresApiKeyRepository } from '../../../src/infrastructure/repositories/postgres-api-key.repository';
 import { InMemoryGhlLocationRepository } from '../../../src/infrastructure/repositories/in-memory-ghl-location.repository';
 import { PostgresGhlLocationRepository } from '../../../src/infrastructure/repositories/postgres-ghl-location.repository';
+import { InMemoryEventRepository } from '../../../src/infrastructure/repositories/in-memory-event.repository';
+import { PostgresEventRepository } from '../../../src/infrastructure/repositories/postgres-event.repository';
 import { PgSqlClient } from '../../../src/infrastructure/database/pg-sql-client';
 
 const IN_MEMORY_PORTS: Array<[string, new (...args: never[]) => unknown]> = [
   ['IUserRepository', InMemoryUserRepository],
   ['IApiKeyRepository', InMemoryApiKeyRepository],
   ['IGhlLocationRepository', InMemoryGhlLocationRepository],
+  ['IEventRepository', InMemoryEventRepository],
 ];
 
 const POSTGRES_PORTS: Array<[string, new (...args: never[]) => unknown]> = [
   ['IUserRepository', PostgresUserRepository],
   ['IApiKeyRepository', PostgresApiKeyRepository],
   ['IGhlLocationRepository', PostgresGhlLocationRepository],
+  ['IEventRepository', PostgresEventRepository],
 ];
 describe('registerPersistence', () => {
   it('binds every repository port to its in-memory adapter when DATABASE_URL is unset', () => {
