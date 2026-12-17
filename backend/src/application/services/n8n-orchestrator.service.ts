@@ -46,6 +46,12 @@ export class N8nOrchestratorService {
         await this.dispatchToMatchingRoutes(type, locationId, payload);
       });
     }
+
+    // Any GHL webhook event type outside the well-known list still routes to
+    // matching workflows instead of being silently marked completed.
+    this.eventQueue.registerHandler('*', async (payload, locationId, eventType) => {
+      await this.dispatchToMatchingRoutes(eventType, locationId, payload);
+    });
   }
 
   public async registerRoute(dto: CreateWorkflowRouteDto): Promise<WorkflowRouteResponseDto> {

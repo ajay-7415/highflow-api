@@ -2,17 +2,28 @@ import { injectable } from 'tsyringe';
 import { envConfig } from '../../config/env.config';
 
 export type EventHandler = (eventPayload: Record<string, any>, locationId: string) => Promise<void>;
+export type WildcardEventHandler = (
+  eventPayload: Record<string, any>,
+  locationId: string,
+  eventType: string,
+) => Promise<void>;
 
 @injectable()
 export class EventQueue {
-  private handlers: Map<string, EventHandler> = new Map();
+  private handlers: Map<string, EventHandler | WildcardEventHandler> = new Map();
 
-  public registerHandler(eventType: string, handler: EventHandler): void {
+  public registerHandler(eventType: '*', handler: WildcardEventHandler): void;
+  public registerHandler(eventType: string, handler: EventHandler): void;
+  public registerHandler(eventType: string, handler: EventHandler | WildcardEventHandler): void {
     this.handlers.set(eventType, handler);
   }
 
   public getHandler(eventType: string): EventHandler | undefined {
-    return this.handlers.get(eventType);
+    return this.handlers.get(eventType) as EventHandler | undefined;
+  }
+
+  public getWildcardHandler(): WildcardEventHandler | undefined {
+    return this.handlers.get('*') as WildcardEventHandler | undefined;
   }
 
   public calculateBackoffMs(retryCount: number): number {
