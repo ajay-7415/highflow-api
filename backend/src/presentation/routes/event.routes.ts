@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { container } from 'tsyringe';
 import { EventController } from '../controllers/event.controller';
-import { authenticateJwt, optionalAuthenticateJwt, requireRole } from '../middleware/auth.middleware';
+import { authenticateJwtOrApiKey, optionalAuthenticateJwt, requireRole } from '../middleware/auth.middleware';
 import { USER_ROLES } from '../../config/constants';
 
 export const createEventRouter = (): Router => {
@@ -34,7 +34,7 @@ export const createEventRouter = (): Router => {
    */
   router.get(
     '/',
-    authenticateJwt,
+    authenticateJwtOrApiKey,
     requireRole([USER_ROLES.ADMIN, USER_ROLES.OPERATOR, USER_ROLES.VIEWER]),
     controller.listEvents,
   );
@@ -50,7 +50,7 @@ export const createEventRouter = (): Router => {
    */
   router.get(
     '/:id',
-    authenticateJwt,
+    authenticateJwtOrApiKey,
     requireRole([USER_ROLES.ADMIN, USER_ROLES.OPERATOR, USER_ROLES.VIEWER]),
     controller.getEventById,
   );
