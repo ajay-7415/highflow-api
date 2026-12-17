@@ -43,9 +43,15 @@ export class N8nOrchestratorService {
 
     for (const type of eventTypes) {
       this.eventQueue.registerHandler(type, async (payload, locationId) => {
-        await this.dispatchToMatchingRoutes(type, locationId, payload);
+        await this.dispatchToMatchingRoutes(type, locationId, payload, true);
       });
     }
+
+    // Any GHL webhook event type outside the well-known list still routes to
+    // matching workflows instead of being silently marked completed.
+    this.eventQueue.registerHandler('*', async (payload, locationId, eventType) => {
+      await this.dispatchToMatchingRoutes(eventType, locationId, payload, true);
+    });
   }
 
   public async registerRoute(dto: CreateWorkflowRouteDto): Promise<WorkflowRouteResponseDto> {
@@ -70,10 +76,16 @@ export class N8nOrchestratorService {
     eventType: string,
     locationId: string,
     payload: Record<string, any>,
+    throwOnFailure = false,
   ): Promise<number> {
     const routes = await this.routeRepo.findMatchingRoutes(eventType, locationId, payload);
+    let failed = 0;
     for (const route of routes) {
-      await this.dispatchToRoute(route, locationId, eventType, payload);
+      const ok = await this.dispatchToRoute(route, locationId, eventType, payload);
+      if (!ok) failed++;
+    }
+    if (throwOnFailure && failed > 0) {
+      throw new Error(`${failed} of ${routes.length} workflow dispatch(es) failed for ${eventType}`);
     }
     return routes.length;
   }
@@ -83,7 +95,7 @@ export class N8nOrchestratorService {
     locationId: string,
     eventType: string,
     payload: Record<string, any>,
-  ): Promise<void> {
+  ): Promise<boolean> {
     const execution = new WorkflowExecution({
       id: crypto.randomUUID(),
       routeId: route.id,
@@ -107,6 +119,7 @@ export class N8nOrchestratorService {
     }
 
     await this.execRepo.save(execution);
+    return result.success;
   }
 
   public async handleCallback(dto: N8nCallbackDto): Promise<{ success: boolean; message: string }> {

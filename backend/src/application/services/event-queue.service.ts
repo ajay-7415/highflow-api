@@ -46,12 +46,15 @@ export class EventQueueService {
 
     for (const event of pendingEvents) {
       const handler = this.eventQueue.getHandler(event.eventType);
+      const wildcardHandler = handler ? undefined : this.eventQueue.getWildcardHandler();
       event.markProcessing();
       await this.eventRepo.update(event);
 
       try {
         if (handler) {
           await handler(event.payload, event.locationId);
+        } else if (wildcardHandler) {
+          await wildcardHandler(event.payload, event.locationId, event.eventType);
         }
         event.markCompleted();
         await this.eventRepo.update(event);
