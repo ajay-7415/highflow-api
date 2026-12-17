@@ -17,4 +17,5 @@ export interface ISqlClient {
     text: string,
     params?: readonly unknown[],
   ): Promise<QueryResult<T>>;
+  end?(): Promise<void>;
 }

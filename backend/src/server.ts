@@ -1,8 +1,10 @@
 import { createApp } from './app';
-import { envConfig } from './config/env.config';
+import { envConfig, validateEnvConfig } from './config/env.config';
 import { AppLogger } from './shared/logger/logger';
 import { container } from './config/container';
 import { QueueWorker } from './infrastructure/queue/queue-worker';
+
+validateEnvConfig();
 
 const app = createApp();
 const queueWorker = container.resolve(QueueWorker);
