@@ -42,7 +42,7 @@
     "seed": "npm --prefix backend run seed"
   },
   "devDependencies": {
-    "concurrently": "^9.1.2"
+    "concurrently": "^10.1.0"
   },
   "license": "MIT"
 }
