@@ -3,6 +3,7 @@ import { N8nController } from '../controllers/n8n.controller';
 import { validateRequest } from '../middleware/validate.middleware';
 import { createWorkflowRouteSchema, n8nCallbackSchema } from '../validators/n8n.validator';
 import { authenticateJwt, optionalAuthenticateJwt, requireRole } from '../middleware/auth.middleware';
+import { verifyN8nCallbackSignature } from '../middleware/n8n-signature.middleware';
 import { USER_ROLES } from '../../config/constants';
 
 const router = Router();
@@ -40,6 +41,7 @@ const router = Router();
  */
 router.post(
   '/callbacks/:workflowId',
+  verifyN8nCallbackSignature,
   validateRequest({ body: n8nCallbackSchema }),
   N8nController.handleCallback,
 );
