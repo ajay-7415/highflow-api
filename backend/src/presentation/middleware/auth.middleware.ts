@@ -19,13 +19,19 @@ declare global {
   }
 }
 
+// EventSource cannot send custom headers, so the SSE stream is the only
+// endpoint that may accept a token from the query string. Everywhere else a
+// query token would leak into access logs and referrer headers.
+const allowsQueryToken = (req: Request): boolean =>
+  (req.originalUrl || req.url || '').split('?')[0].endsWith('/events/stream');
+
 export const authenticateJwt = (req: Request, _res: Response, next: NextFunction): void => {
   const authHeader = req.headers.authorization;
   let token: string | undefined;
 
   if (authHeader && authHeader.startsWith('Bearer ')) {
     token = authHeader.split(' ')[1];
-  } else if (typeof req.query.token === 'string' && req.query.token) {
+  } else if (allowsQueryToken(req) && typeof req.query.token === 'string' && req.query.token) {
     token = req.query.token;
   }
 
@@ -49,7 +55,7 @@ export const optionalAuthenticateJwt = (req: Request, _res: Response, next: Next
 
   if (authHeader && authHeader.startsWith('Bearer ')) {
     token = authHeader.split(' ')[1];
-  } else if (typeof req.query.token === 'string' && req.query.token) {
+  } else if (allowsQueryToken(req) && typeof req.query.token === 'string' && req.query.token) {
     token = req.query.token;
   }
 
