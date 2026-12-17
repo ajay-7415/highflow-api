@@ -5,7 +5,7 @@ import { IGhlLocationRepository } from '../../domain/repositories/ghl-location.r
 import { GhlWebhookPayload } from '../../domain/entities/webhook-event.entity';
 import { CryptoUtils } from '../../shared/utils/crypto.utils';
 import { AuthenticationError, ValidationError } from '../../shared/errors/app-error';
-import { envConfig } from '../../config/env.config';
+import { envConfig, isPlaceholderSecret } from '../../config/env.config';
 import { IngestWebhookResult } from '../dto/webhook.dto';
 
 @injectable()
@@ -74,12 +74,7 @@ export class GhlWebhookService {
     const location = await this.locationRepo.findByLocationId(locationId);
     const secret = location?.webhookSecret || envConfig.GHL_WEBHOOK_SECRET;
 
-    const isPlaceholderSecret =
-      !secret ||
-      secret === 'test_ghl_webhook_hmac_secret' ||
-      secret === 'your_ghl_webhook_hmac_secret';
-
-    if (isPlaceholderSecret) {
+    if (isPlaceholderSecret(secret)) {
       if (envConfig.NODE_ENV === 'production') {
         throw new AuthenticationError('GHL webhook signing is not configured');
       }
