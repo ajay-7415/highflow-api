@@ -13,7 +13,14 @@ export class ApiKeyService {
     @inject('IApiKeyRepository') private readonly apiKeyRepository: IApiKeyRepository,
   ) {}
 
-  public async createApiKey(userId: string, dto: CreateApiKeyDto): Promise<ApiKeyResponseDto> {
+  public async createApiKey(
+    userId: string,
+    dto: CreateApiKeyDto,
+    actorRole?: string,
+  ): Promise<ApiKeyResponseDto> {
+    if (dto.role === USER_ROLES.ADMIN && actorRole !== USER_ROLES.ADMIN) {
+      throw new AuthorizationError('Only administrators can create administrator API keys');
+    }
     const keyId = crypto.randomUUID();
     const { rawKey, keyHash } = CryptoUtils.generateApiKey('hf_live_');
     const keyPrefix = rawKey.substring(0, 12);

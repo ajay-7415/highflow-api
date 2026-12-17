@@ -7,7 +7,7 @@ export class ApiKeyController {
   public static async createApiKey(req: Request, res: Response): Promise<Response> {
     const apiKeyService = container.resolve(ApiKeyService);
     const userId = req.user!.userId;
-    const result = await apiKeyService.createApiKey(userId, req.body);
+    const result = await apiKeyService.createApiKey(userId, req.body, req.user!.role);
     return ApiResponse.created(res, result, 'API Key generated successfully. Copy it now, it will not be shown again.');
   }
 
