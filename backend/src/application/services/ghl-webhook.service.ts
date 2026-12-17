@@ -44,11 +44,18 @@ export class GhlWebhookService {
 
     this.idempotencyService.markProcessed(idempotencyKey);
 
-    const event = await this.eventQueueService.publishEvent({
-      eventType,
-      locationId,
-      payload,
-    });
+    let event;
+    try {
+      event = await this.eventQueueService.publishEvent({
+        eventType,
+        locationId,
+        payload,
+      });
+    } catch (error) {
+      // The event was never queued, so allow the provider's retry to be accepted.
+      this.idempotencyService.unmarkProcessed(idempotencyKey);
+      throw error;
+    }
 
     return {
       eventId: event.id,
