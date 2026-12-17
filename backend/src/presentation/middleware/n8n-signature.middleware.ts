@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import { envConfig } from '../../config/env.config';
+import { envConfig, isPlaceholderSecret } from '../../config/env.config';
 import { CryptoUtils } from '../../shared/utils/crypto.utils';
 import { AuthenticationError } from '../../shared/errors/app-error';
 
@@ -25,7 +25,7 @@ export const verifyN8nCallbackSignature = (
   }
 
   const secret = envConfig.N8N_WEBHOOK_SECRET;
-  if (!secret || secret.length < 16 || /^(test_|dev_|your_)/i.test(secret)) {
+  if (!secret || secret.length < 16 || isPlaceholderSecret(secret)) {
     return next(new AuthenticationError('n8n callback signing is not configured'));
   }
 

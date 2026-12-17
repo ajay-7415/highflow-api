@@ -66,6 +66,12 @@ export const envConfig: EnvConfig = {
   DATABASE_URL: process.env.DATABASE_URL,
 };
 
+const PLACEHOLDER_SECRET_PATTERN = /^(test_|dev_|your_)|change_in_production/i;
+
+export function isPlaceholderSecret(value: string | undefined | null): boolean {
+  return !value || PLACEHOLDER_SECRET_PATTERN.test(value);
+}
+
 /**
  * Refuses to boot a production process with placeholder credentials or without
  * durable storage. Development and test keep the convenient defaults above.
@@ -74,7 +80,6 @@ export function validateEnvConfig(config: EnvConfig = envConfig): void {
   if (config.NODE_ENV !== 'production') return;
 
   const problems: string[] = [];
-  const placeholder = /^(test_|dev_|your_)|change_in_production/i;
 
   const strongSecrets: Array<[string, string]> = [
     ['JWT_SECRET', config.JWT_SECRET],
@@ -82,7 +87,7 @@ export function validateEnvConfig(config: EnvConfig = envConfig): void {
     ['API_KEY_SECRET', config.API_KEY_SECRET],
   ];
   for (const [name, value] of strongSecrets) {
-    if (!value || value.length < 32 || placeholder.test(value)) {
+    if (!value || value.length < 32 || isPlaceholderSecret(value)) {
       problems.push(`${name} must be set to a unique secret of at least 32 characters`);
     }
   }
@@ -92,7 +97,7 @@ export function validateEnvConfig(config: EnvConfig = envConfig): void {
     ['N8N_WEBHOOK_SECRET', config.N8N_WEBHOOK_SECRET],
   ];
   for (const [name, value] of webhookSecrets) {
-    if (!value || value.length < 16 || placeholder.test(value)) {
+    if (!value || value.length < 16 || isPlaceholderSecret(value)) {
       problems.push(`${name} must be set to the webhook signing secret issued by the provider`);
     }
   }
