@@ -29,7 +29,7 @@ RUN addgroup -g 1001 -S nodejs && \
 
 # Copy production artifacts and dependencies
 COPY package*.json ./
-RUN if [ -f package-lock.json ]; then npm ci --only=production; else npm install --only=production; fi && npm cache clean --force
+RUN if [ -f package-lock.json ]; then npm ci --omit=dev; else npm install --omit=dev; fi && npm cache clean --force
 
 COPY --from=builder /app/dist ./dist
 

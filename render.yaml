@@ -6,6 +6,12 @@
 # where they would end up in your git history.
 # ==========================================================================
 
+databases:
+  - name: highflow-db
+    plan: basic-256mb
+    databaseName: highflow
+    user: highflow
+
 services:
   # ==========================================================
   # HighFlow API — Backend REST & Automation Middleware Engine
@@ -62,6 +68,14 @@ services:
         sync: false
       - key: N8N_WEBHOOK_SECRET
         sync: false
+
+      # Durable PostgreSQL store for every repository. Production refuses to
+      # start without it. Apply backend/src/infrastructure/database/schema.sql
+      # once against this database before the first deploy.
+      - key: DATABASE_URL
+        fromDatabase:
+          name: highflow-db
+          property: connectionString
 
       - key: LOG_LEVEL
         value: info

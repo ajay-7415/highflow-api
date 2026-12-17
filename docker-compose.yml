@@ -2,18 +2,17 @@
 # HighFlow — local multi-container stack
 # ==========================================================================
 #
-# A note on persistence, because it is the first thing to understand about
-# this stack: the HighFlow API keeps its own state in memory. Every repository
-# in `backend/src/infrastructure/repositories` is an in-memory adapter behind a
-# port defined in `backend/src/domain/repositories`. That is a deliberate
-# starting point — it makes the service trivial to boot, test and demo — but it
-# means API state does not survive a container restart.
+# The API runs with NODE_ENV=production against PostgreSQL: users, API keys,
+# GHL locations, integration events, dead letters, workflow routes and
+# workflow executions all persist in the `highflow_db` database. The schema is
+# applied automatically on first start from
+# `backend/src/infrastructure/database/schema.sql`.
 #
-# PostgreSQL below is real, and it belongs to n8n: n8n is configured to use it
-# instead of its default embedded SQLite, so workflows and execution history
-# persist. It is also the natural target when you replace the in-memory
-# repositories with a durable adapter; see docs/DEPLOYMENT_GUIDE.md.
+# Secrets are mandatory. Export them (or use an --env-file) before starting,
+# otherwise compose refuses to boot the API:
 #
+#   export JWT_SECRET=... JWT_REFRESH_SECRET=... API_KEY_SECRET=...
+#   export GHL_WEBHOOK_SECRET=... N8N_WEBHOOK_SECRET=...
 #   docker compose up -d
 # ==========================================================================
 
@@ -35,23 +34,24 @@ services:
       - APP_NAME=highflow-api
       - API_PREFIX=/api/v1
       - CORS_ORIGINS=http://localhost:3000,http://localhost:5173,http://localhost:5678
-      # Development-only secrets. Override every one of these before deploying:
-      # `docker compose --env-file .env.production up -d`, or set them in your
-      # host's secret manager.
-      - JWT_SECRET=super_secret_jwt_key_change_in_production_32chars_min!
-      - JWT_REFRESH_SECRET=super_secret_refresh_jwt_key_change_in_production!
-      - API_KEY_SECRET=api_key_secret_for_n8n_hmac_signing_key_32chars!
+      # Secrets are loaded from `.env`: copy `.env.example` to `.env` and fill
+      # in unique production values. The API refuses to boot when they are
+      # missing or still placeholders (see config/env.config.ts).
       - N8N_BASE_URL=http://n8n:5678
       - N8N_WEBHOOK_URL=http://n8n:5678/webhook
+      - DATABASE_URL=postgres://highflow_user:highflow_secure_password@postgres:5432/highflow_db
+    env_file:
+      - .env
     healthcheck:
       test: ['CMD-SHELL', 'wget --no-verbose --tries=1 --spider http://localhost:4000/health || exit 1']
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 5s
-    # The API talks to n8n and to nothing else. It holds no database
-    # connection, so it deliberately does not wait on postgres.
+    # The API waits for PostgreSQL (schema applied on first start) and n8n.
     depends_on:
+      postgres:
+        condition: service_healthy
       n8n:
         condition: service_started
     networks:
@@ -107,7 +107,7 @@ services:
       - highflow-net
 
   # ==========================================================
-  # PostgreSQL — durable store for n8n
+  # PostgreSQL — durable store for the API and n8n
   # ==========================================================
   postgres:
     image: postgres:16-alpine
@@ -115,7 +115,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: highflow_user
-      POSTGRES_PASSWORD: highflow_secure_password
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-highflow_secure_password}
       POSTGRES_DB: highflow_db
     ports:
       - '5432:5432'
@@ -126,6 +126,7 @@ services:
       retries: 5
     volumes:
       - pg_data:/var/lib/postgresql/data
+      - ./backend/src/infrastructure/database/schema.sql:/docker-entrypoint-initdb.d/001-highflow-schema.sql:ro
     networks:
       - highflow-net
 
