@@ -30,7 +30,7 @@ HighFlow API connects GoHighLevel CRM with n8n workflows. It verifies webhook si
 
 The TypeScript API includes server-sent events, circuit breakers for external integrations, and a dead-letter queue with exponential backoff.
 
-**A note on persistence.** State lives in memory by default. Each repository in `backend/src/infrastructure/repositories` is an in-memory adapter implementing a port declared in `backend/src/domain/repositories`, so the service boots, tests and demos with zero infrastructure — and does not survive a restart. Setting `DATABASE_URL` moves persistence onto PostgreSQL one aggregate at a time, through the `ISqlClient` seam, with nothing above the port layer changing; the user repository is ported already. The full pattern, the enable steps and the checklist for the remaining aggregates are in [`docs/PERSISTENCE.md`](docs/PERSISTENCE.md). The Postgres container in `docker-compose.yml` backs n8n today and is the natural local target.
+**A note on persistence.** In development and test, state lives in memory by default: every repository in `backend/src/infrastructure/repositories` is an in-memory adapter implementing a port declared in `backend/src/domain/repositories`, so the service boots and tests with zero infrastructure — and does not survive a restart. Setting `DATABASE_URL` moves every port onto PostgreSQL through the `ISqlClient` seam, with nothing above the port layer changing; all seven aggregates (users, API keys, GHL locations, integration events, dead letters, workflow routes, workflow executions) have durable adapters. Production requires `DATABASE_URL` and refuses to start without it. Apply the schema once with `psql "$DATABASE_URL" -f backend/src/infrastructure/database/schema.sql`; details are in [`docs/PERSISTENCE.md`](docs/PERSISTENCE.md).
 
 ---
 
@@ -338,7 +338,7 @@ HighFlow is 100% turnkey deployment-ready for immediate buyer testing and produc
 | `POST` | `/api/v1/n8n/routes` | Register workflow route | JWT (Admin/Operator) |
 | `GET` | `/api/v1/n8n/routes` | List workflow routes | JWT |
 | `GET` | `/api/v1/n8n/executions` | List workflow execution logs | JWT |
-| `POST` | `/api/v1/n8n/callbacks/:id`| Inbound n8n execution callback | Public / API Key |
+| `POST` | `/api/v1/n8n/callbacks/:id`| Inbound n8n execution callback | HMAC in production (`X-N8N-Signature`) |
 | `GET` | `/api/v1/dlq` | List dead-letter events | JWT (Admin) |
 | `GET` | `/api/v1/dlq/stats` | Get DLQ metrics | JWT (Admin) |
 | `POST` | `/api/v1/dlq/:id/retry` | Re-queue failed event | JWT (Admin) |
