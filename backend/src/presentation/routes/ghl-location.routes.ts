@@ -7,12 +7,12 @@ import {
   createOpportunitySchema,
   sendSmsSchema,
 } from '../validators/ghl.validator';
-import { authenticateJwt, requireRole } from '../middleware/auth.middleware';
+import { authenticateJwtOrApiKey, requireRole } from '../middleware/auth.middleware';
 import { USER_ROLES } from '../../config/constants';
 
 const router = Router();
 
-router.use(authenticateJwt);
+router.use(authenticateJwtOrApiKey);
 router.use(requireRole([USER_ROLES.ADMIN, USER_ROLES.OPERATOR]));
 
 /**

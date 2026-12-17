@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { DlqController } from '../controllers/dlq.controller';
 import { validateRequest } from '../middleware/validate.middleware';
 import { listDlqQuerySchema } from '../validators/event.validator';
-import { authenticateJwt, optionalAuthenticateJwt, requireRole } from '../middleware/auth.middleware';
+import { authenticateJwtOrApiKey, optionalAuthenticateJwt, requireRole } from '../middleware/auth.middleware';
 import { USER_ROLES } from '../../config/constants';
 
 const router = Router();
@@ -21,7 +21,7 @@ const router = Router();
  */
 router.get('/stats', optionalAuthenticateJwt, DlqController.getStats);
 
-router.use(authenticateJwt);
+router.use(authenticateJwtOrApiKey);
 router.use(requireRole([USER_ROLES.ADMIN]));
 
 /**

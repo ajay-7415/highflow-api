@@ -105,6 +105,23 @@ export const authenticateApiKey = async (
   }
 };
 
+// Machine-to-machine callers (n8n, agents) authenticate with a scoped API key;
+// humans with JWT. The key prefix decides which credential is validated.
+export const authenticateJwtOrApiKey = (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): void => {
+  const bearer = req.headers.authorization?.replace('Bearer ', '');
+  const rawKey = (req.headers['x-api-key'] || bearer) as string | undefined;
+
+  if (rawKey && rawKey.startsWith('hf_')) {
+    authenticateApiKey(req, res, next);
+    return;
+  }
+  authenticateJwt(req, res, next);
+};
+
 export const requireRole = (allowedRoles: UserRole[]) => {
   return (req: Request, _res: Response, next: NextFunction): void => {
     const role = req.user?.role || req.apiKey?.role;

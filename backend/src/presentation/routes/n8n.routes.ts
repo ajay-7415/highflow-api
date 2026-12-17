@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { N8nController } from '../controllers/n8n.controller';
 import { validateRequest } from '../middleware/validate.middleware';
 import { createWorkflowRouteSchema, n8nCallbackSchema } from '../validators/n8n.validator';
-import { authenticateJwt, optionalAuthenticateJwt, requireRole } from '../middleware/auth.middleware';
+import { authenticateJwtOrApiKey, optionalAuthenticateJwt, requireRole } from '../middleware/auth.middleware';
 import { verifyN8nCallbackSignature } from '../middleware/n8n-signature.middleware';
 import { USER_ROLES } from '../../config/constants';
 
@@ -73,7 +73,7 @@ router.post(
  */
 router.post(
   '/routes',
-  authenticateJwt,
+  authenticateJwtOrApiKey,
   requireRole([USER_ROLES.ADMIN, USER_ROLES.OPERATOR]),
   validateRequest({ body: createWorkflowRouteSchema }),
   N8nController.createRoute,
@@ -116,7 +116,7 @@ router.get(
  */
 router.delete(
   '/routes/:id',
-  authenticateJwt,
+  authenticateJwtOrApiKey,
   requireRole([USER_ROLES.ADMIN]),
   N8nController.deleteRoute,
 );
@@ -135,7 +135,7 @@ router.delete(
  */
 router.get(
   '/executions',
-  authenticateJwt,
+  authenticateJwtOrApiKey,
   N8nController.listExecutions,
 );
 
