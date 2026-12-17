@@ -11,6 +11,8 @@ import { InMemoryEventRepository } from '../../../src/infrastructure/repositorie
 import { PostgresEventRepository } from '../../../src/infrastructure/repositories/postgres-event.repository';
 import { InMemoryDlqRepository } from '../../../src/infrastructure/repositories/in-memory-dlq.repository';
 import { PostgresDlqRepository } from '../../../src/infrastructure/repositories/postgres-dlq.repository';
+import { InMemoryWorkflowRouteRepository } from '../../../src/infrastructure/repositories/in-memory-workflow-route.repository';
+import { PostgresWorkflowRouteRepository } from '../../../src/infrastructure/repositories/postgres-workflow-route.repository';
 import { PgSqlClient } from '../../../src/infrastructure/database/pg-sql-client';
 
 const IN_MEMORY_PORTS: Array<[string, new (...args: never[]) => unknown]> = [
@@ -19,6 +21,7 @@ const IN_MEMORY_PORTS: Array<[string, new (...args: never[]) => unknown]> = [
   ['IGhlLocationRepository', InMemoryGhlLocationRepository],
   ['IEventRepository', InMemoryEventRepository],
   ['IDlqRepository', InMemoryDlqRepository],
+  ['IWorkflowRouteRepository', InMemoryWorkflowRouteRepository],
 ];
 
 const POSTGRES_PORTS: Array<[string, new (...args: never[]) => unknown]> = [
@@ -27,6 +30,7 @@ const POSTGRES_PORTS: Array<[string, new (...args: never[]) => unknown]> = [
   ['IGhlLocationRepository', PostgresGhlLocationRepository],
   ['IEventRepository', PostgresEventRepository],
   ['IDlqRepository', PostgresDlqRepository],
+  ['IWorkflowRouteRepository', PostgresWorkflowRouteRepository],
 ];
 describe('registerPersistence', () => {
   it('binds every repository port to its in-memory adapter when DATABASE_URL is unset', () => {

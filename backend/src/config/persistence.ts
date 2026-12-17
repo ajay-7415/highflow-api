@@ -11,6 +11,8 @@ import { InMemoryEventRepository } from '../infrastructure/repositories/in-memor
 import { PostgresEventRepository } from '../infrastructure/repositories/postgres-event.repository';
 import { InMemoryDlqRepository } from '../infrastructure/repositories/in-memory-dlq.repository';
 import { PostgresDlqRepository } from '../infrastructure/repositories/postgres-dlq.repository';
+import { InMemoryWorkflowRouteRepository } from '../infrastructure/repositories/in-memory-workflow-route.repository';
+import { PostgresWorkflowRouteRepository } from '../infrastructure/repositories/postgres-workflow-route.repository';
 
 /**
  * Binds the repository ports to adapters.
@@ -21,7 +23,7 @@ import { PostgresDlqRepository } from '../infrastructure/repositories/postgres-d
  * instead; `PgSqlClient` (the one `pg` pool) is registered once as
  * `ISqlClient`.
  *
- * Ported: users, api keys, GHL locations, integration events, dead letters (see docs/PERSISTENCE.md).
+ * Ported: users, api keys, GHL locations, integration events, dead letters, workflow routes (see docs/PERSISTENCE.md).
  */
 export function registerPersistence(
   c: DependencyContainer,
@@ -40,11 +42,13 @@ export function registerPersistence(
     c.registerSingleton('IGhlLocationRepository', PostgresGhlLocationRepository);
     c.registerSingleton('IEventRepository', PostgresEventRepository);
     c.registerSingleton('IDlqRepository', PostgresDlqRepository);
+    c.registerSingleton('IWorkflowRouteRepository', PostgresWorkflowRouteRepository);
   } else {
     c.registerSingleton('IUserRepository', InMemoryUserRepository);
     c.registerSingleton('IApiKeyRepository', InMemoryApiKeyRepository);
     c.registerSingleton('IGhlLocationRepository', InMemoryGhlLocationRepository);
     c.registerSingleton('IEventRepository', InMemoryEventRepository);
     c.registerSingleton('IDlqRepository', InMemoryDlqRepository);
+    c.registerSingleton('IWorkflowRouteRepository', InMemoryWorkflowRouteRepository);
   }
 }

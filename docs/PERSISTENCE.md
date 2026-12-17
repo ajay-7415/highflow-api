@@ -72,7 +72,7 @@ The administrator signs in again to receive tokens with the new role.
 | GHL locations | `IGhlLocationRepository` | ✅ | ✅ `postgres-ghl-location.repository.ts` |
 | Integration events | `IEventRepository` | ✅ | ✅ `postgres-event.repository.ts` |
 | Dead-letter queue | `IDlqRepository` | ✅ | ✅ `postgres-dlq.repository.ts` |
-| Workflow routes | `IWorkflowRouteRepository` | ✅ | ⬜ |
+| Workflow routes | `IWorkflowRouteRepository` | ✅ | ✅ `postgres-workflow-route.repository.ts` |
 | Workflow executions | `IWorkflowExecutionRepository` | ✅ | ⬜ |
 
 ## Porting a repository

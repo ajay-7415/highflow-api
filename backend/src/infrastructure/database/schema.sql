@@ -89,3 +89,18 @@ CREATE TABLE IF NOT EXISTS dead_letters (
   created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE TABLE IF NOT EXISTS workflow_routes (
+  id              TEXT PRIMARY KEY,
+  name            TEXT NOT NULL,
+  event_type      TEXT NOT NULL,
+  n8n_webhook_url TEXT NOT NULL,
+  location_id     TEXT,
+  is_active       BOOLEAN NOT NULL DEFAULT TRUE,
+  filter_tag      TEXT,
+  headers         JSONB NOT NULL DEFAULT '{}'::jsonb,
+  created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS workflow_routes_event_type_idx ON workflow_routes (event_type);

@@ -2,7 +2,6 @@ import 'reflect-metadata';
 import { container } from 'tsyringe';
 import { envConfig } from './env.config';
 import { registerPersistence } from './persistence';
-import { InMemoryWorkflowRouteRepository } from '../infrastructure/repositories/in-memory-workflow-route.repository';
 import { InMemoryWorkflowExecutionRepository } from '../infrastructure/repositories/in-memory-workflow-execution.repository';
 import { MockGhlClient } from '../infrastructure/adapters/mock-ghl.client';
 import { MockN8nDispatcher } from '../infrastructure/adapters/mock-n8n.dispatcher';
@@ -20,7 +19,6 @@ import { N8nOrchestratorService } from '../application/services/n8n-orchestrator
 // Repositories: in-memory by default, PostgreSQL when DATABASE_URL is set
 // (see persistence.ts).
 registerPersistence(container, envConfig);
-container.registerSingleton('IWorkflowRouteRepository', InMemoryWorkflowRouteRepository);
 container.registerSingleton('IWorkflowExecutionRepository', InMemoryWorkflowExecutionRepository);
 
 // Adapters & Queues
