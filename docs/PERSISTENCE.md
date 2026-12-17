@@ -71,7 +71,7 @@ The administrator signs in again to receive tokens with the new role.
 | API keys | `IApiKeyRepository` | ✅ | ✅ `postgres-api-key.repository.ts` |
 | GHL locations | `IGhlLocationRepository` | ✅ | ✅ `postgres-ghl-location.repository.ts` |
 | Integration events | `IEventRepository` | ✅ | ✅ `postgres-event.repository.ts` |
-| Dead-letter queue | `IDlqRepository` | ✅ | ⬜ |
+| Dead-letter queue | `IDlqRepository` | ✅ | ✅ `postgres-dlq.repository.ts` |
 | Workflow routes | `IWorkflowRouteRepository` | ✅ | ⬜ |
 | Workflow executions | `IWorkflowExecutionRepository` | ✅ | ⬜ |
 
