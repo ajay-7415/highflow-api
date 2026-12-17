@@ -39,3 +39,18 @@ CREATE TABLE IF NOT EXISTS api_keys (
 );
 
 CREATE INDEX IF NOT EXISTS api_keys_created_by_idx ON api_keys (created_by);
+
+CREATE TABLE IF NOT EXISTS ghl_locations (
+  id               TEXT PRIMARY KEY,
+  location_id      TEXT NOT NULL UNIQUE,
+  name             TEXT NOT NULL,
+  company_id       TEXT,
+  access_token     TEXT NOT NULL,
+  refresh_token    TEXT NOT NULL,
+  token_expires_at TIMESTAMPTZ NOT NULL,
+  webhook_secret   TEXT,
+  is_active        BOOLEAN NOT NULL DEFAULT TRUE,
+  metadata         JSONB NOT NULL DEFAULT '{}'::jsonb,
+  created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

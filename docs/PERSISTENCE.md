@@ -29,9 +29,7 @@ in-memory-*.repository.ts     postgres-*.repository.ts
 
 - **`DATABASE_URL` unset** — every repository is in-memory. Nothing changes.
 - **`DATABASE_URL` set** — `PgSqlClient` is registered once as `ISqlClient`, and
-  each aggregate that has a Postgres adapter is bound to it. Aggregates without
-  one stay in-memory, which is a safe mixed state because the aggregates are
-  independent.
+  every repository port is bound to its Postgres adapter.
 
 ## Enabling it
 
@@ -71,13 +69,13 @@ The administrator signs in again to receive tokens with the new role.
 | :--- | :--- | :---: | :---: |
 | Users | `IUserRepository` | ✅ | ✅ `postgres-user.repository.ts` |
 | API keys | `IApiKeyRepository` | ✅ | ✅ `postgres-api-key.repository.ts` |
-| GHL locations | `IGhlLocationRepository` | ✅ | ⬜ |
+| GHL locations | `IGhlLocationRepository` | ✅ | ✅ `postgres-ghl-location.repository.ts` |
 | Integration events | `IEventRepository` | ✅ | ⬜ |
 | Dead-letter queue | `IDlqRepository` | ✅ | ⬜ |
 | Workflow routes | `IWorkflowRouteRepository` | ✅ | ⬜ |
 | Workflow executions | `IWorkflowExecutionRepository` | ✅ | ⬜ |
 
-## Porting the next repository
+## Porting a repository
 
 Use `postgres-user.repository.ts` and its spec as the reference. For aggregate
 `X`:
