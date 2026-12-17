@@ -3,18 +3,19 @@ import type { EnvConfig } from './env.config';
 import { PgSqlClient } from '../infrastructure/database/pg-sql-client';
 import { InMemoryUserRepository } from '../infrastructure/repositories/in-memory-user.repository';
 import { PostgresUserRepository } from '../infrastructure/repositories/postgres-user.repository';
+import { InMemoryApiKeyRepository } from '../infrastructure/repositories/in-memory-api-key.repository';
+import { PostgresApiKeyRepository } from '../infrastructure/repositories/postgres-api-key.repository';
 
 /**
  * Binds the repository ports to adapters.
  *
  * With no `DATABASE_URL` the service is entirely in-memory: it boots, tests and
  * demos with zero infrastructure and does not survive a restart. With
- * `DATABASE_URL` set, each aggregate that has a Postgres adapter is registered
- * against it instead; `PgSqlClient` (the one `pg` pool) is registered once as
- * `ISqlClient`. Aggregates are ported one at a time — see docs/PERSISTENCE.md
- * for the checklist and the remaining six.
+ * `DATABASE_URL` set, every repository port is registered against PostgreSQL
+ * instead; `PgSqlClient` (the one `pg` pool) is registered once as
+ * `ISqlClient`.
  *
- * Ported so far: users.
+ * Ported: users, api keys (see docs/PERSISTENCE.md).
  */
 export function registerPersistence(
   c: DependencyContainer,
@@ -29,7 +30,9 @@ export function registerPersistence(
       }),
     });
     c.registerSingleton('IUserRepository', PostgresUserRepository);
+    c.registerSingleton('IApiKeyRepository', PostgresApiKeyRepository);
   } else {
     c.registerSingleton('IUserRepository', InMemoryUserRepository);
+    c.registerSingleton('IApiKeyRepository', InMemoryApiKeyRepository);
   }
 }

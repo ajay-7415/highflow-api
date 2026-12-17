@@ -22,3 +22,20 @@ CREATE TABLE IF NOT EXISTS users (
 -- Case-insensitive lookups (findByEmail) use LOWER(email); add a functional
 -- index in production if the users table grows large:
 --   CREATE UNIQUE INDEX users_email_lower_idx ON users (LOWER(email));
+
+CREATE TABLE IF NOT EXISTS api_keys (
+  id           TEXT PRIMARY KEY,
+  name         TEXT NOT NULL,
+  key_hash     TEXT NOT NULL UNIQUE,
+  key_prefix   TEXT NOT NULL,
+  role         TEXT NOT NULL,
+  location_id  TEXT,
+  created_by   TEXT NOT NULL,
+  expires_at   TIMESTAMPTZ,
+  last_used_at TIMESTAMPTZ,
+  is_revoked   BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at   TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS api_keys_created_by_idx ON api_keys (created_by);
