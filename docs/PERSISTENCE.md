@@ -73,7 +73,7 @@ The administrator signs in again to receive tokens with the new role.
 | Integration events | `IEventRepository` | ✅ | ✅ `postgres-event.repository.ts` |
 | Dead-letter queue | `IDlqRepository` | ✅ | ✅ `postgres-dlq.repository.ts` |
 | Workflow routes | `IWorkflowRouteRepository` | ✅ | ✅ `postgres-workflow-route.repository.ts` |
-| Workflow executions | `IWorkflowExecutionRepository` | ✅ | ⬜ |
+| Workflow executions | `IWorkflowExecutionRepository` | ✅ | ✅ `postgres-workflow-execution.repository.ts` |
 
 ## Porting a repository
 

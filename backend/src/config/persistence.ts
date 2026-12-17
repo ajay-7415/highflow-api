@@ -13,6 +13,8 @@ import { InMemoryDlqRepository } from '../infrastructure/repositories/in-memory-
 import { PostgresDlqRepository } from '../infrastructure/repositories/postgres-dlq.repository';
 import { InMemoryWorkflowRouteRepository } from '../infrastructure/repositories/in-memory-workflow-route.repository';
 import { PostgresWorkflowRouteRepository } from '../infrastructure/repositories/postgres-workflow-route.repository';
+import { InMemoryWorkflowExecutionRepository } from '../infrastructure/repositories/in-memory-workflow-execution.repository';
+import { PostgresWorkflowExecutionRepository } from '../infrastructure/repositories/postgres-workflow-execution.repository';
 
 /**
  * Binds the repository ports to adapters.
@@ -23,7 +25,8 @@ import { PostgresWorkflowRouteRepository } from '../infrastructure/repositories/
  * instead; `PgSqlClient` (the one `pg` pool) is registered once as
  * `ISqlClient`.
  *
- * Ported: users, api keys, GHL locations, integration events, dead letters, workflow routes (see docs/PERSISTENCE.md).
+ * Ported: users, api keys, GHL locations, integration events, dead letters,
+ * workflow routes, workflow executions (see docs/PERSISTENCE.md).
  */
 export function registerPersistence(
   c: DependencyContainer,
@@ -43,6 +46,7 @@ export function registerPersistence(
     c.registerSingleton('IEventRepository', PostgresEventRepository);
     c.registerSingleton('IDlqRepository', PostgresDlqRepository);
     c.registerSingleton('IWorkflowRouteRepository', PostgresWorkflowRouteRepository);
+    c.registerSingleton('IWorkflowExecutionRepository', PostgresWorkflowExecutionRepository);
   } else {
     c.registerSingleton('IUserRepository', InMemoryUserRepository);
     c.registerSingleton('IApiKeyRepository', InMemoryApiKeyRepository);
@@ -50,5 +54,6 @@ export function registerPersistence(
     c.registerSingleton('IEventRepository', InMemoryEventRepository);
     c.registerSingleton('IDlqRepository', InMemoryDlqRepository);
     c.registerSingleton('IWorkflowRouteRepository', InMemoryWorkflowRouteRepository);
+    c.registerSingleton('IWorkflowExecutionRepository', InMemoryWorkflowExecutionRepository);
   }
 }

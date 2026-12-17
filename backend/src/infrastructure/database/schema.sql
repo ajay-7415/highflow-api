@@ -104,3 +104,22 @@ CREATE TABLE IF NOT EXISTS workflow_routes (
 );
 
 CREATE INDEX IF NOT EXISTS workflow_routes_event_type_idx ON workflow_routes (event_type);
+
+CREATE TABLE IF NOT EXISTS workflow_executions (
+  id               TEXT PRIMARY KEY,
+  route_id         TEXT NOT NULL,
+  workflow_id      TEXT,
+  event_type       TEXT NOT NULL,
+  location_id      TEXT NOT NULL,
+  status           TEXT NOT NULL,
+  request_payload  JSONB NOT NULL DEFAULT '{}'::jsonb,
+  response_payload JSONB,
+  error_message    TEXT,
+  duration_ms      INTEGER NOT NULL DEFAULT 0,
+  created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS workflow_executions_route_idx
+  ON workflow_executions (route_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS workflow_executions_created_at_idx
+  ON workflow_executions (created_at DESC);
