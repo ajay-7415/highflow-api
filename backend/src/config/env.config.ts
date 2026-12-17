@@ -65,3 +65,43 @@ export const envConfig: EnvConfig = {
   ERROR_TRACKING_DSN: process.env.ERROR_TRACKING_DSN,
   DATABASE_URL: process.env.DATABASE_URL,
 };
+
+/**
+ * Refuses to boot a production process with placeholder credentials or without
+ * durable storage. Development and test keep the convenient defaults above.
+ */
+export function validateEnvConfig(config: EnvConfig = envConfig): void {
+  if (config.NODE_ENV !== 'production') return;
+
+  const problems: string[] = [];
+  const placeholder = /^(test_|dev_|your_)|change_in_production/i;
+
+  const strongSecrets: Array<[string, string]> = [
+    ['JWT_SECRET', config.JWT_SECRET],
+    ['JWT_REFRESH_SECRET', config.JWT_REFRESH_SECRET],
+    ['API_KEY_SECRET', config.API_KEY_SECRET],
+  ];
+  for (const [name, value] of strongSecrets) {
+    if (!value || value.length < 32 || placeholder.test(value)) {
+      problems.push(`${name} must be set to a unique secret of at least 32 characters`);
+    }
+  }
+
+  const webhookSecrets: Array<[string, string]> = [
+    ['GHL_WEBHOOK_SECRET', config.GHL_WEBHOOK_SECRET],
+    ['N8N_WEBHOOK_SECRET', config.N8N_WEBHOOK_SECRET],
+  ];
+  for (const [name, value] of webhookSecrets) {
+    if (!value || value.length < 16 || placeholder.test(value)) {
+      problems.push(`${name} must be set to the webhook signing secret issued by the provider`);
+    }
+  }
+
+  if (!config.DATABASE_URL) {
+    problems.push('DATABASE_URL is required in production so state survives restarts');
+  }
+
+  if (problems.length > 0) {
+    throw new Error(`Invalid production configuration:\n - ${problems.join('\n - ')}`);
+  }
+}
