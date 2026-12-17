@@ -7,7 +7,7 @@ export function useWorkflowRoutes() {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchRoutes = useCallback(async () => {
+  const loadRoutes = useCallback(async () => {
     try {
       const data = await apiClient.getRoutes();
       setRoutes(data);
@@ -21,13 +21,20 @@ export function useWorkflowRoutes() {
   }, []);
 
   useEffect(() => {
-    fetchRoutes();
-  }, [fetchRoutes]);
+    let cancelled = false;
+    void (async () => {
+      await loadRoutes();
+      if (cancelled) return;
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [loadRoutes]);
 
   const refreshRoutes = useCallback(() => {
     setIsLoading(true);
-    return fetchRoutes();
-  }, [fetchRoutes]);
+    return loadRoutes();
+  }, [loadRoutes]);
 
   return { routes, isLoading, error, refreshRoutes };
 }

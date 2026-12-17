@@ -6,7 +6,7 @@ export function useDlq() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchCount = useCallback(async () => {
+  const loadCount = useCallback(async () => {
     try {
       setCount(await apiClient.getDlqStats());
       setError(null);
@@ -19,13 +19,15 @@ export function useDlq() {
   }, []);
 
   useEffect(() => {
-    void fetchCount();
-  }, [fetchCount]);
+    void (async () => {
+      await loadCount();
+    })();
+  }, [loadCount]);
 
   const refreshDlq = useCallback(() => {
     setIsLoading(true);
-    return fetchCount();
-  }, [fetchCount]);
+    return loadCount();
+  }, [loadCount]);
 
   return { count, isLoading, error, refreshDlq };
 }
