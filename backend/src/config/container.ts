@@ -4,6 +4,8 @@ import { envConfig } from './env.config';
 import { registerPersistence } from './persistence';
 import { MockGhlClient } from '../infrastructure/adapters/mock-ghl.client';
 import { MockN8nDispatcher } from '../infrastructure/adapters/mock-n8n.dispatcher';
+import { HttpGhlClient } from '../infrastructure/adapters/http-ghl.client';
+import { HttpN8nDispatcher } from '../infrastructure/adapters/http-n8n.dispatcher';
 import { EventQueue } from '../infrastructure/queue/event-queue';
 import { QueueWorker } from '../infrastructure/queue/queue-worker';
 import { IdempotencyService } from '../infrastructure/services/idempotency.service';
@@ -19,9 +21,16 @@ import { N8nOrchestratorService } from '../application/services/n8n-orchestrator
 // (see persistence.ts).
 registerPersistence(container, envConfig);
 
-// Adapters & Queues
-container.registerSingleton('IGhlClient', MockGhlClient);
-container.registerSingleton('IN8nDispatcher', MockN8nDispatcher);
+// Adapters & Queues: production talks to real GoHighLevel and n8n over HTTP;
+// development and test default to mocks so the service boots with no external
+// credentials.
+if (envConfig.NODE_ENV === 'production') {
+  container.registerSingleton('IGhlClient', HttpGhlClient);
+  container.registerSingleton('IN8nDispatcher', HttpN8nDispatcher);
+} else {
+  container.registerSingleton('IGhlClient', MockGhlClient);
+  container.registerSingleton('IN8nDispatcher', MockN8nDispatcher);
+}
 container.registerSingleton(EventQueue, EventQueue);
 container.registerSingleton(QueueWorker, QueueWorker);
 container.registerSingleton(IdempotencyService, IdempotencyService);
