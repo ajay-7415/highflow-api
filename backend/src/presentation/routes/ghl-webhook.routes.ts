@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { GhlWebhookController } from '../controllers/ghl-webhook.controller';
+import { webhookRateLimiter } from '../middleware/rate-limiter.middleware';
 
 const router = Router();
 
@@ -31,7 +32,7 @@ const router = Router();
  *       200:
  *         description: Duplicate webhook ignored
  */
-router.post('/ghl', GhlWebhookController.handleInboundWebhook);
+router.post('/ghl', webhookRateLimiter, GhlWebhookController.handleInboundWebhook);
 
 /**
  * @openapi
@@ -48,6 +49,6 @@ router.post('/ghl', GhlWebhookController.handleInboundWebhook);
  *       202:
  *         description: Webhook accepted and queued
  */
-router.post('/ghl/:locationId', GhlWebhookController.handleInboundWebhook);
+router.post('/ghl/:locationId', webhookRateLimiter, GhlWebhookController.handleInboundWebhook);
 
 export { router as webhookRoutes };

@@ -26,6 +26,24 @@ export const standardRateLimiter = rateLimit({
   },
 });
 
+// Webhooks are skipped by the global limiter (providers retry bursts), but they
+// still get a bounded per-minute budget so a single source cannot exhaust the
+// process with forged requests.
+export const webhookRateLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: envConfig.RATE_LIMIT_MAX_REQUESTS,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  handler: (req, res) => {
+    return ApiResponse.error(
+      res,
+      'Too many webhook requests, please try again later.',
+      429,
+      [{ field: 'rate_limit', message: 'Webhook request limit exceeded for this IP' }],
+    );
+  },
+});
+
 export const authRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
